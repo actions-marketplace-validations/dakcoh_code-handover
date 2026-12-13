@@ -172,6 +172,8 @@ class ExplorePolicy {
         self.assertEqual(self.gaps(good)["numbers"], [])
         rows = self.gaps("최대 400개를 보여 줍니다. (`ExplorePolicy.java:9`)")["numbers"]
         self.assertEqual([(row["numbers"], row["cited"]) for row in rows], [(["400개"], ["src/service/ExplorePolicy.java"])])
+        # A number with a letter unit is not read as its first digits.
+        self.assertEqual(self.gaps("나이 구간은 3h·12h·168h입니다. (`ExplorePolicy.java:5`)")["numbers"], [])
 
     def test_settings_nobody_reads_are_listed_and_marked_when_a_note_trusts_them(self):
         self.put("api/build.gradle", "dependencies { implementation project(':common') }\n")

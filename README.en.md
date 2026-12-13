@@ -92,13 +92,19 @@ Each statement remembers the code lines behind it. When those lines change, the 
     docs: docs/shop_code-handover/shop_20261210090000
 ```
 
-See [handover-drift.yml](examples/handover-drift.yml) for the whole file.
+The run summary of the pull request tables the statements to reread, the ones next to changed lines and new files no note covers. See [handover-drift.yml](examples/handover-drift.yml) for the whole file.
 
 <details>
 <summary><b>Check on your own machine, and what counts as a failure</b></summary>
 
 ```sh
 python handover.py --output <docs folder> check --root <source folder> --strict
+```
+
+To fix what it flags, `refresh` copies the notes into a draft folder. It renumbers citations whose lines only moved and lists the statements to reread, with the code as it is now, in `refresh.json`. Save the corrected draft with `save --draft`. Asking Claude Code or Codex to "update the handover to the current code" follows these steps.
+
+```sh
+python handover.py --output <docs folder> refresh --root <source folder> --draft <new draft folder>
 ```
 
 | Situation | Result |

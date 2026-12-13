@@ -34,6 +34,7 @@ runs:
       run: |
         flags=(--format github)
         if [ "$HANDOVER_STRICT" = "true" ]; then flags+=(--strict); fi
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then flags+=(--summary "$GITHUB_STEP_SUMMARY"); fi
         if [ -n "$HANDOVER_DISCOVER" ]; then
           read -r -a discover <<< "$HANDOVER_DISCOVER"
           flags+=(--discover "${discover[@]}")

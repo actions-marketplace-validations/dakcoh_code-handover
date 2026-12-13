@@ -8,6 +8,7 @@ import re
 import sys
 
 from code_view import code_view
+from reach import reach
 from risk_hints import KINDS, collect_risks
 from web_links import collect_links
 from source_lex import UnsupportedCommentFilter, uncomment_lines
@@ -440,6 +441,12 @@ def main():
     unused_cmd.add_argument("paths", nargs="+")
     unused_cmd.add_argument("--max-files", type=positive, default=200)
     add_scope_flags(unused_cmd)
+    reach_cmd = commands.add_parser("reach", help="Where a value or setting is set, defined and checked, by module")
+    reach_cmd.add_argument("term", help="A value such as INACTIVE, or a setting key")
+    reach_cmd.add_argument("paths", nargs="*", default=["."])
+    reach_cmd.add_argument("--also", action="append", default=[], help="Another spelling of the same thing (repeatable)")
+    reach_cmd.add_argument("--max-files", type=positive, default=5000)
+    add_scope_flags(reach_cmd)
     risks_cmd = commands.add_parser("risks", help="List candidate failure and operations traps to read in source")
     risks_cmd.add_argument("paths", nargs="+")
     risks_cmd.add_argument("--kind", action="extend", nargs="+", choices=list(KINDS),
@@ -490,8 +497,11 @@ def main():
         handlers = {
             "survey": survey, "feature-inventory": feature_inventory, "search": search, "read": excerpt, "verify": verify,
             "web-trace": java_trace, "java-trace": java_trace, "web-links": web_links, "unused-java": unused_java, "risks": risks,
+            "reach": lambda root, args, result: reach(root, args, result, source_files, read_text),
         }
         handlers[args.action](args.root.resolve(), args, result)
+        if args.action == "reach":
+            result["coverage"]["files_read"] = len(result["coverage"]["files_read"])
     except (OSError, ValueError) as error:
         result["error"] = str(error)
     sys.stdout.reconfigure(encoding="utf-8")

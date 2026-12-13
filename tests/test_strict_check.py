@@ -7,6 +7,7 @@ import unittest
 
 from support import PROBE, WRITER, WorkspaceTestCase, run_cli
 from build_web_orders_handover import build
+import handover
 
 CANCEL = "details/flows/cancel.md"
 
@@ -103,6 +104,30 @@ class StrictCheckTests(WorkspaceTestCase):
         # The other files of the cited folders changed too, and no note cites them.
         self.assertIn("Files beside cited ones changed and no note cites them: jpa/Order.java (changed)", lines[1])
         self.assertTrue(all(line.startswith("::notice file=") for line in lines))
+
+    def test_a_moved_citation_is_renumbered_only_when_its_file_is_certain(self):
+        moves = [("a/Foo.java", 37, 40)]
+        self.assertEqual(handover.renumber("`Foo.java:37-39`", moves, {"a/Foo.java"}), ("`Foo.java:40-42`", 1))
+        self.assertEqual(handover.renumber("`Foo.java:37`", moves, {"a/Foo.java", "b/Foo.java"}), ("`Foo.java:37`", 0))
+        self.assertEqual(handover.renumber("`a/…/Foo.java:37`", [("a/x/Foo.java", 37, 40)], {"a/x/Foo.java"})[1], 1)
+        self.assertIn("\\!\\[x\\](u)", handover.summary_markdown({"review": [{"note": "n", "claim": "![x](u)", "evidence": []}],
+                                                               "moved": [], "note_issues": {}}))
+
+    def test_the_summary_counts_first_and_escapes_text_from_the_notes(self):
+        summary = handover.summary_markdown({
+            "review": [{"note": "a.md", "claim": "x | y\n<b>", "evidence": [{"path": "A.java", "line": 3, "status": "changed"}]}],
+            "moved": [], "changed_elsewhere": [], "uncited_changes": [{"path": "B.java", "status": "added"}],
+            "note_issues": {"c.md": "missing"}})
+        self.assertIn("| Statements to reread | 1 |", summary)
+        self.assertIn("| a.md | x \\| y &lt;b> | A.java:3 (changed) |", summary)
+        self.assertIn("| B.java | added |", summary)
+        self.assertIn("- c.md: missing", summary)
+        self.assertIn("refresh --root", summary)
+        path = self.root / "summary.md"
+        done = subprocess.run([sys.executable, "-B", str(WRITER), "--output", str(self.out), "check", "--root",
+                               str(self.source), "--summary", str(path)], capture_output=True)
+        self.assertEqual(done.returncode, 0)
+        self.assertTrue(path.read_text(encoding="utf-8").startswith("## Handover drift"))
 
     def test_a_real_change_still_fails_when_other_lines_only_moved(self):
         for name, old in (("mvc/OrderController.java", "service.cancel(id)"), ("jpa/JpaCancellation.java", None)):

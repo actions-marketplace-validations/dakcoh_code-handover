@@ -90,13 +90,19 @@ flowchart LR
     docs: docs/shop_code-handover/shop_20261210090000
 ```
 
-전체 예시는 [handover-drift.yml](examples/handover-drift.yml)에 있습니다.
+PR의 검사 화면에는 다시 읽을 설명, 근처가 바뀐 설명, 문서가 다루지 않는 새 파일을 표로 요약합니다. 전체 예시는 [handover-drift.yml](examples/handover-drift.yml)에 있습니다.
 
 <details>
 <summary><b>내 PC에서 검사하기와 판정 기준</b></summary>
 
 ```sh
 python handover.py --output <문서 폴더> check --root <소스 폴더> --strict
+```
+
+알린 설명을 고칠 때는 `refresh`가 노트를 초안 폴더로 꺼냅니다. 위치만 옮겨진 인용은 번호를 고쳐 두고, 다시 읽을 설명은 지금 코드와 함께 `refresh.json`에 적습니다. 고친 뒤 `save --draft`로 저장합니다. Claude Code나 Codex에 "인수인계 문서를 최신 코드에 맞게 고쳐줘"라고 하면 이 순서로 진행합니다.
+
+```sh
+python handover.py --output <문서 폴더> refresh --root <소스 폴더> --draft <새 초안 폴더>
 ```
 
 | 상황 | 결과 |

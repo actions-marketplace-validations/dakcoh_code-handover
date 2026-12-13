@@ -5,6 +5,7 @@ from contextlib import contextmanager, ExitStack
 from datetime import datetime
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -83,6 +84,7 @@ def planned_documents(args):
 
 
 GAP_REASONS = "gaps.json"
+REFRESH_LIST = "refresh.json"
 SHORTEST_REASON = 10
 
 
@@ -138,6 +140,8 @@ def save_draft(output, source, folder, replace, reviewed=()):
         doc["track_citations"] = True
         doc["reviewed"] = name in reviewed
     result = save(output, source, {"documents": documents}, replace)
+    if reviewed:
+        result["reviewed"] = sorted(set(reviewed))
     return {**result, "explained_gaps": covered} if covered else result
 
 
@@ -335,10 +339,12 @@ def check(output, source, notes, discover=None):
     sources = SourceBlocks(source)
     result = {"review": [], "moved": [], "changed_elsewhere": [], "uncited_changes": {}, "note_issues": {}, "unchanged_claims": 0, "coverage": sources.coverage}
     selected = list(dict.fromkeys(notes or ["index.md"]))
+    named = set()
     for name in selected:
         path = note_path(output, name)
         try:
             state, body, record = snapshot(path)
+            named.update(CODE_SPAN.findall(body))
             if state["state"] == "edited":
                 # Fingerprints describe the source, not the note's wording, so a hand-edited note keeps its checks.
                 kept = [item for item in recovery_records(path).values() if item]
@@ -361,7 +367,7 @@ def check(output, source, notes, discover=None):
                         selected.append(child)
     cited = result.pop("cited_paths", set())
     result["uncited_changes"] = [{"path": path, **item} for path, item in sorted(result["uncited_changes"].items())
-                                 if path not in cited]
+                                 if path not in cited and not any(cites(CITED_AT.sub(r"\1", text), path) for text in named)]
     result["notes_checked"] = selected
     if discover:
         texts = []
@@ -374,6 +380,14 @@ def check(output, source, notes, discover=None):
     return result
 
 
+def has_diagram(path):
+    """A flow note opens with its steps drawn, so the reader sees the branches before the detail."""
+    try:
+        return re.search(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*mermaid\b", path.read_text(encoding="utf-8-sig"), re.M) is not None
+    except OSError:
+        return True
+
+
 def hard_to_read(path):
     try:
         return dense_lines(path.read_text(encoding="utf-8-sig"))
@@ -383,6 +397,87 @@ def hard_to_read(path):
 
 SAVED_GAPS = 5
 BLOCKING_ISSUES = {"missing", "different_source_root", "invalid_record"}
+
+
+CODE_SPAN = re.compile(r"`([^`\n]+)`")
+CITED_AT = re.compile(r"^(.+?):(\d+)(?:-(\d+))?$")
+EXCERPT = 8
+
+
+def cites(name, path):
+    """Whether a citation's file part, such as `Foo.java` or `api/…/application.yml`, names this source path."""
+    head, ellipsis, tail = name.partition("…/")
+    if ellipsis:
+        return path.startswith(head) and path.endswith("/" + tail)
+    return path == name or path.endswith("/" + name)
+
+
+def renumber(body, moves, cited=()):
+    """Point citations of lines that only moved at their new numbers. ``moves`` holds (path, old line, new line).
+
+    A file name that matches more than one of the note's ``cited`` paths is left alone: which file it means is unknown.
+    """
+    count = 0
+
+    def fix(match):
+        nonlocal count
+        found = CITED_AT.match(match[1])
+        if not found:
+            return match[0]
+        name, first, last = found[1], int(found[2]), found[3]
+        if sum(cites(name, path) for path in cited) > 1:
+            return match[0]
+        for path, old, new in moves:
+            if old == first and cites(name, path):
+                count += 1
+                end = f"-{int(last) + new - old}" if last else ""
+                return f"`{name}:{new}{end}`"
+        return match[0]
+
+    return CODE_SPAN.sub(fix, body), count
+
+
+def excerpt(sources, path, line, length):
+    lines = sources.read(path) or []
+    return [f"{n}: {lines[n - 1]}" for n in range(line, min(len(lines), line + min(length, EXCERPT) - 1) + 1)]
+
+
+def refresh(output, source, draft):
+    """Copy the saved notes into a draft to edit, with moved citations renumbered and what to reread listed."""
+    draft = draft.resolve()
+    if draft.is_relative_to(output):
+        raise ValueError("Keep the draft folder outside the output folder")
+    if draft.exists() and any(draft.iterdir()):
+        raise ValueError(f"Use a new or empty draft folder: {draft}")
+    result = check(output, source, [])
+    sources = SourceBlocks(source)
+    copied, renumbered = [], {}
+    for name in result["notes_checked"]:
+        state, body, record = snapshot(note_path(output, name))
+        if state["state"] == "missing":
+            continue
+        moves = [(e["path"], e["line"], e["current_line"]) for item in result["moved"] if item["note"] == name
+                 for e in item["evidence"]]
+        cited = {span["path"] for spans in (record or {}).get("claims", {}).values() for span in spans}
+        body, count = renumber(body, moves, cited)
+        if count:
+            renumbered[name] = count
+        target = draft / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(body, encoding="utf-8")
+        copied.append(name)
+    reread = [{"note": item["note"], "statement": item["claim"],
+               "evidence": [{**e, "now": excerpt(sources, e["path"], e["line"], e["length"])} for e in item["evidence"]]}
+              for item in result["review"]]
+    report = {"reread": reread, "nearby": result["changed_elsewhere"], "uncited": result["uncited_changes"],
+              "note_issues": result["note_issues"]}
+    (draft / REFRESH_LIST).write_text(dump_json(report), encoding="utf-8")
+    return {"draft": str(draft), "notes": copied, "renumbered": renumbered, "reread": len(reread),
+            "nearby": len(result["changed_elsewhere"]), "uncited": len(result["uncited_changes"]),
+            "next": (f"Open {REFRESH_LIST} in the draft. For each `reread` statement, read the code again and correct "
+                     "the sentence in its note; skim `nearby`; decide whether a note should cover each `uncited` file. "
+                     "Then run save --draft with this folder. Add --reviewed <note> for a note whose flagged lines you "
+                     "reread and whose wording stays.")}
 
 
 def checked_any(result):
@@ -456,6 +551,48 @@ def annotations(result, output, root, strict=False):
         message = workflow_data(f"Registered {item['entry']} is not mentioned in the checked handover notes")
         path = repository_path(root / item["path"]).as_posix()
         print(f"::notice file={workflow_property(path)},line={int(item['line'])}::{message}")
+
+
+SUMMARY_ROWS = 20
+
+
+def cell(text, limit=120):
+    """One table cell: names and statements can come from a pull request, so they cannot break the table."""
+    text = " ".join(str(text).split()).replace("&", "&amp;").replace("<", "&lt;")
+    text = re.sub(r"([\\|`*_\[\]!])", r"\\\1", text)
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def summary_markdown(result):
+    """A short report for the pull request's checks page: counts first, then what to reread."""
+    issues = {name: issue for name, issue in result["note_issues"].items() if issue in BLOCKING_ISSUES}
+    lines = ["## Handover drift", "", "| | Count |", "|---|---:|",
+             f"| Statements to reread | {len(result['review'])} |",
+             f"| Cited lines that only moved | {len(result['moved'])} |",
+             f"| Statements next to changed lines | {len(result.get('changed_elsewhere', []))} |",
+             f"| Changed files beside cited ones that no note cites | {len(result.get('uncited_changes', []))} |",
+             f"| Notes that could not be checked | {len(issues)} |", ""]
+    if result["review"]:
+        lines += ["### Statements to reread", "", "| Note | Statement | Cited lines |", "|---|---|---|"]
+        for item in result["review"][:SUMMARY_ROWS]:
+            where = ", ".join(f"{e['path']}:{e['line']} ({e['status']})" for e in item["evidence"])
+            lines.append(f"| {cell(item['note'])} | {cell(item['claim'])} | {cell(where, 200)} |")
+        lines.append("")
+    if result.get("changed_elsewhere"):
+        lines += ["### Statements next to changed lines", "", "| Note | File | Statements |", "|---|---|---:|"]
+        lines += [f"| {cell(item['note'])} | {cell(item['path'])} | {len(item['claims'])} |"
+                  for item in result["changed_elsewhere"][:SUMMARY_ROWS]]
+        lines.append("")
+    if result.get("uncited_changes"):
+        lines += ["### Files no note cites", "", "| File | Change |", "|---|---|"]
+        lines += [f"| {cell(item['path'])} | {item['status']} |" for item in result["uncited_changes"][:SUMMARY_ROWS]]
+        lines.append("")
+    if issues:
+        lines += ["### Not checked", ""] + [f"- {cell(name)}: {issue}" for name, issue in issues.items()] + [""]
+    if result["review"] or result.get("changed_elsewhere") or result["moved"]:
+        lines += ["To fix them, run `handover.py --output <docs> refresh --root <source> --draft <new folder>`, "
+                  "or ask the code-handover skill to update the handover.", ""]
+    return "\n".join(lines)
 
 
 def destination_paths(source, parent=None, *, now=None):
@@ -616,6 +753,9 @@ def main():
     write.add_argument("--replace", action="append", default=[])
     write.add_argument("--reviewed", action="append", default=[], metavar="NOTE",
                        help="With --draft: every cited line of this note was read again, so track them as they are now")
+    refresh_cmd = actions.add_parser("refresh", help="Copy the notes into a draft to fix what `check` flags")
+    refresh_cmd.add_argument("--root", required=True, type=Path)
+    refresh_cmd.add_argument("--draft", required=True, type=Path, help="New or empty folder outside --output")
     check_cmd = actions.add_parser("check", help="Find tracked claims requiring review")
     check_cmd.add_argument("--root", required=True, type=Path)
     check_cmd.add_argument("--discover", nargs="+", metavar="PATH",
@@ -626,6 +766,8 @@ def main():
                                 "Lines that only moved do not fail")
     check_cmd.add_argument("--format", choices=["json", "github"], default="json",
                            help="github also prints workflow annotations before the JSON")
+    check_cmd.add_argument("--summary", type=Path, metavar="FILE",
+                           help="Append a Markdown report to this file, such as $GITHUB_STEP_SUMMARY")
     check_cmd.add_argument("notes", nargs="*", help="Defaults to the index and its linked notes")
     gaps_cmd = actions.add_parser("gaps", help="Find deciding code and operations that the notes leave unread")
     gaps_cmd.add_argument("--root", required=True, type=Path)
@@ -655,7 +797,7 @@ def main():
     elif args.action in {"example", "gaps"}:
         pass
     elif args.output is None:
-        parser.error("--output is required for inspect, save, validate and check")
+        parser.error("--output is required for inspect, save, validate, check and refresh")
     if args.action == "save" and args.reviewed and args.draft is None:
         parser.error("--reviewed requires --draft")
     try:
@@ -679,12 +821,19 @@ def main():
                 result = validate_delivery(output)
                 result["hard_to_read"] = {name: found for name in result["notes_checked"]
                                           if (found := hard_to_read(note_path(output, name)))}
+                result["missing_diagrams"] = [name for name in result["notes_checked"]
+                                              if name.startswith("details/flows/") and not has_diagram(note_path(output, name))]
+            elif args.action == "refresh":
+                result = refresh(output, args.root.resolve(), args.draft)
             elif args.action == "check":
                 result = check(output, args.root.resolve(), args.notes, args.discover)
                 if args.format == "github":
                     annotations(result, args.output, args.root, args.strict)
                 if args.strict:
                     result["strict_failures"] = strict_failures(result)
+                if args.summary is not None:
+                    with args.summary.open("a", encoding="utf-8") as summary:
+                        summary.write(summary_markdown(result) + "\n")
             elif args.draft is not None:
                 result = save_draft(output, args.root.resolve(), args.draft, args.replace, args.reviewed)
             else:

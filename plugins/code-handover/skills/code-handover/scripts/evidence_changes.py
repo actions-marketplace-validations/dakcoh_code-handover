@@ -174,6 +174,24 @@ def cited_span(sources, path, first, last):
     return sources.capture({"path": path, "line": start, "text": "\n".join(lines[start - 1:end])})
 
 
+def carried(span, earlier):
+    """A citation renumbered to where its lines moved keeps the earlier surroundings, so a change next to it still shows.
+
+    Only the same statement's earlier spans count: a reworded statement was written after reading the code again.
+    """
+    if span is None:
+        return span
+    found = {(old["line"], old["near"], old.get("near_from", old["line"]), old.get("near_length", 1))
+             for old in earlier
+             if (old["path"], old["sha256"], old["length"]) == (span["path"], span["sha256"], span["length"]) and "near" in old}
+    if len(found) != 1:
+        return span  # several earlier blocks read the same: which one moved here is unknown
+    (line, near, start, length), = found
+    if line == span["line"]:
+        return span
+    return {**span, "near": near, "near_from": max(1, start + span["line"] - line), "near_length": length}
+
+
 def add_cited(record, statements, sources, note, before=None):
     """Track the lines a note cites, next to its reviewed claims.
 
@@ -194,7 +212,7 @@ def add_cited(record, statements, sources, note, before=None):
             if any(span["path"] == path and span["line"] <= first and last < span["line"] + span["length"]
                    for span in covered):
                 continue
-            span = next(filter(within, earlier), None) or cited_span(sources, path, first, last)
+            span = next(filter(within, earlier), None) or carried(cited_span(sources, path, first, last), earlier)
             if span is not None:
                 spans.append(span)
         if spans:

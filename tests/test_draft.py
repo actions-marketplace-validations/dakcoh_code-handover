@@ -175,13 +175,79 @@ class DraftTests(DraftWorkspace):
         code, report, error = run_cli(WRITER, "--output", str(self.out), "validate")
         self.assertEqual(code, 0, error)
         self.assertEqual(list(report["hard_to_read"]), [FLOW])
+        self.assertEqual(report["missing_diagrams"], [FLOW])
+
+    def test_a_flow_note_with_a_flowchart_is_not_listed(self):
+        self.write(FLOW, text="취소합니다.\n\n```mermaid\nflowchart LR\n  a[취소] --> b[환불]\n```")
+        self.save()
+        self.assertEqual(run_cli(WRITER, "--output", str(self.out), "validate")[1]["missing_diagrams"], [])
 
     def test_only_prose_counts_as_hard_to_read(self):
         cited = " ".join(f"`F{n}.java:1`" for n in range(4))
-        self.assertEqual(dense_lines(f"짧은 문장 {cited}"), ["line 1: 5 characters, 4 citations"])
+        self.assertEqual(dense_lines(f"짧은 문장 {cited}"), [f"line 1: 5 characters, 4 citations, starting {('짧은 문장 ' + cited)[:30]!r}"])
         self.assertEqual(dense_lines("```text\n" + "x" * 400 + "\n```\n"), [])
         self.assertEqual(dense_lines("글\n\n## 인용한 파일\n\n" + cited), [])
         self.assertEqual(dense_lines("\n".join(["x" * 400] * 12))[-1], "and 2 more")
+
+
+class RefreshTests(DraftWorkspace):
+    """`refresh` copies the notes into a draft, renumbers moved citations and lists what to reread."""
+
+    def setUp(self):
+        super().setUp()
+        (self.draft / "claims.json").unlink()
+        self.java = self.source / "api/src/OrderService.java"
+        self.write(FLOW, text="취소합니다 (`api/src/OrderService.java:2`).")
+        self.save()
+        self.fresh = self.root / "fresh"
+
+    def refresh(self):
+        return run_cli(WRITER, "--output", str(self.out), "refresh", "--root", str(self.source), "--draft", str(self.fresh))
+
+    def check(self):
+        return run_cli(WRITER, "--output", str(self.out), "check", "--root", str(self.source))[1]
+
+    def test_moved_citations_are_renumbered_and_saving_the_draft_clears_them(self):
+        self.java.write_bytes(b"// header\nclass OrderService {\n  cancel();\n  audit();\n}\n")
+        code, report, error = self.refresh()
+        self.assertEqual((code, list(report["renumbered"]), report["reread"]), (0, [FLOW], 0), error)
+        self.assertIn("취소합니다 (`OrderService.java:3`).", (self.fresh / FLOW).read_text(encoding="utf-8"))
+        listed = json.loads((self.fresh / "refresh.json").read_text(encoding="utf-8"))
+        self.assertEqual(listed["reread"], [])
+        (self.fresh / "refresh.json").unlink()
+        code, saved, error = run_cli(WRITER, "--output", str(self.out), "save", "--root", str(self.source),
+                                     "--draft", str(self.fresh))
+        self.assertEqual(code, 0, error)
+        report = self.check()
+        self.assertEqual((report["moved"], report["review"]), ([], []))
+        # The surroundings recorded before the move still count: the call added after it was not reread.
+        self.assertEqual([item["path"] for item in report["changed_elsewhere"]], ["api/src/OrderService.java"])
+
+    def test_a_reworded_statement_takes_the_surroundings_as_they_are_now(self):
+        self.java.write_bytes(b"// header\nclass OrderService {\n  cancel();\n  audit();\n}\n")
+        self.refresh()
+        (self.fresh / "refresh.json").unlink()
+        text = (self.fresh / FLOW).read_text(encoding="utf-8").replace("취소합니다 (", "주문을 취소합니다 (")
+        (self.fresh / FLOW).write_text(text, encoding="utf-8")
+        code, saved, error = run_cli(WRITER, "--output", str(self.out), "save", "--root", str(self.source),
+                                     "--draft", str(self.fresh))
+        self.assertEqual(code, 0, error)
+        self.assertEqual(self.check()["changed_elsewhere"], [])
+
+    def test_a_file_named_in_a_note_is_not_reported_as_uncited(self):
+        self.write(FLOW, text="취소합니다 (`api/src/OrderService.java:2`). 환불은 `Refund.java`가 맡습니다.")
+        self.save()
+        make_files(self.source, ["api/src/Refund.java", "api/src/Other.java"], b"class X {}\n")
+        self.assertEqual([item["path"] for item in self.check()["uncited_changes"]], ["api/src/Other.java"])
+
+    def test_a_changed_line_is_listed_with_the_code_as_it_is_now(self):
+        self.java.write_bytes(b"class OrderService {\n  refund();\n}\n")
+        code, report, error = self.refresh()
+        self.assertEqual((code, report["reread"]), (0, 1), error)
+        item, = json.loads((self.fresh / "refresh.json").read_text(encoding="utf-8"))["reread"]
+        self.assertEqual((item["note"], item["statement"], item["evidence"][0]["now"]), (FLOW, "취소합니다.", ["2:   refund();"]))
+        self.assertIn("new or empty", run_cli(WRITER, "--output", str(self.out), "refresh", "--root", str(self.source),
+                                              "--draft", str(self.fresh))[1]["error"])
 
 
 class CitationTrackingTests(DraftWorkspace):
