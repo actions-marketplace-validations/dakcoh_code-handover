@@ -14,7 +14,7 @@ from markdown_links import CODE
 
 UNIT = (r"만|억|%|배|초|분|시간|일|주|개월|년|회|번|건|개|자|위|점|명|종|"
         r"MB|GB|KB|ms|seconds?|minutes?|hours?|days?|times|percent")
-NUMBER = re.compile(rf"(?<![\w.,:/#~-])(\d{{1,3}}(?:,\d{{3}})+|\d+)(\.\d+)?\s*({UNIT})?(?![\w.]*\.\w|[:/]\d|-\d)(?![A-Za-z])")
+NUMBER = re.compile(rf"(?<![\w.,:/#~-])(\d{{1,3}}(?:,\d{{3}})+|\d+)(?![\d,])(\.\d+)?(?!\d)\s*({UNIT})?(?![\w.]*\.\w|[:/]\d|-\d)(?![A-Za-z])")
 SOURCE_NUMBER = re.compile(r"(?<![A-Za-z_\d.])(?:\d[\d_]*(?:\.\d+)?|\.\d+)")
 PRODUCT = re.compile(r"\d[\d_]*[lL]?(?:\s*\*\s*\d[\d_]*[lL]?)+")
 # Clock times, dates, versions and ordinals are written differently in code.

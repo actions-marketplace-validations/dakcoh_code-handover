@@ -28,7 +28,8 @@ def dense_lines(body):
         cited = len(CITATION.findall(line))
         length = len(CITATION.sub("", line).strip())
         if length > LONG_LINE or cited > MANY_CITATIONS:
-            found.append(f"line {number}: {length} characters, {cited} citations")
+            start = " ".join(line.split())[:30]
+            found.append(f"line {number}: {length} characters, {cited} citations, starting {start!r}")
     more = len(found) - LISTED_LINES
     return found[:LISTED_LINES] + ([f"and {more} more"] if more > 0 else [])
 

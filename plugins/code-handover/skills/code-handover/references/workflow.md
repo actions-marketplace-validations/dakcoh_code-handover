@@ -72,7 +72,7 @@ These are candidates found by pattern. Say under coverage what you did not read.
 - Write images yourself under `details/assets/` before saving.
 - After an interruption, use `written` and `pending`, inspect and retry.
 
-Then run `python handover.py --output <destination> validate`: links, anchors, return links, code blocks, flowchart labels and images. Split the lines under `hard_to_read`. Compare each diagram's arrows with the source yourself.
+Then run `python handover.py --output <destination> validate`: links, anchors, return links, code blocks, flowchart labels and images. Draw a flowchart in each note listed under `missing_diagrams`. Split the lines under `hard_to_read`. Compare each diagram's arrows with the source yourself.
 
 Fingerprints live in `.code-handover/` beside the notes and can be committed. A note copied without that folder counts as handwritten. Without Python, follow the same order by hand and say that fingerprint checks were unavailable.
 
@@ -88,7 +88,9 @@ Fingerprints live in `.code-handover/` beside the notes and can be committed. A 
 | `uncited_changes` | A file in the folder of a cited file changed, was added or removed, and no checked note cites it. Decide whether a note should cover it |
 | `note_issues` | `untracked`, `edited` (its claims are still checked), `missing`, `invalid_record`, `different_source_root` |
 
-`--strict` exits 1 when something needs review or nothing was checked (`strict_failures` says why). `--format github` prints annotations. `--discover <paths>` also lists routes no note mentions, since `check` cannot see new features.
+`--strict` exits 1 when something needs review or nothing was checked (`strict_failures` says why). `--format github` prints annotations; `--summary <file>` appends a Markdown report (the action passes `$GITHUB_STEP_SUMMARY`). `--discover <paths>` also lists routes no note mentions, since `check` cannot see new features.
+
+`python handover.py --output <destination> refresh --root <source> --draft <new folder>` copies the notes into a draft, renumbers citations whose lines only moved, and writes `refresh.json` with `reread` (each stale statement and the cited lines as they are now), `nearby` and `uncited`. Correct the notes there, delete `refresh.json` or leave it (only `*.md` is read), and save with `save --draft`. A renumbered citation keeps its earlier surroundings, so a change next to it still shows until `--reviewed` (the save lists the notes under `reviewed`). A reworded statement takes them as they are now. Records keep fingerprints, not old code: `git diff` shows what a `reread` line said before. A file named in a note's inline code no longer counts as `uncited`.
 
 For each flagged claim, reopen the code and follow the call, condition or query far enough to confirm the meaning, then update the sentence. `check` reads recorded lines closely, the lines around them as `changed_elsewhere` and the folders of cited files as `uncited_changes`. Saving a note as reviewed takes new fingerprints for both. New callers, new features and settings elsewhere need another look. Keep links to notes you did not refresh and say under coverage which those are. When submitting a note that has `claims.json` entries, supply all of them.
 
