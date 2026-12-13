@@ -17,6 +17,7 @@ from claim_check import unbacked_claims
 from decision_rules import uncited_rules
 from number_check import doubtful_numbers
 from path_roles import is_test_path
+from repeated_lists import repeated_lists
 from risk_hints import BRACE_SUFFIXES, CODE_SUFFIXES, collect_risks, views
 from source_lex import MARKUP_COMMENT, blank, uncomment_lines
 
@@ -211,7 +212,8 @@ def reading_gaps(texts, citations, sources, limit):
             "settings": setting_gaps(cited, citations, sources),
             "unbacked": unbacked_claims(texts),
             "numbers": doubtful[:NUMBERS_LIMIT], "numbers_total": len(doubtful),
-            "operations": operation_gaps(cited, operations, written)}
+            "operations": operation_gaps(cited, operations, written),
+            "lists": repeated_lists(operations, written)}
 
 
 def setting_gaps(cited, citations, sources):

@@ -52,6 +52,7 @@ Without notes, `gaps --root <source>` lists `rules` and `settings` to read first
 | `numbers` | Numbers and times that the cited files do not contain | no |
 | `broken_citations` | Citations that fit several files, name a folder that does not hold the file, or pass the end of one | yes |
 | `unmatched_citations` | Citations that match no source file. Nothing tracks them: correct the path unless it is another repository | no |
+| `lists` | The same values, such as supported regions, written out in files of two or more areas. Say in the note on frequent changes which places change together | no |
 | `skimmed`, `operations` | Calculations far from any cited line; access, limit, deploy, rollback, retention and alert code no note mentions | no |
 
 Until they are settled the first `save --draft` into a folder writes nothing and returns them as `open_gaps`.
@@ -83,11 +84,13 @@ Fingerprints live in `.code-handover/` beside the notes and can be committed. A 
 |---|---|
 | `review` | Cited lines changed, were `reordered`, or became `ambiguous` (identical copies). Read again |
 | `moved` | Same lines elsewhere. Correct the numbers at the next save |
+| `changed_elsewhere` | Lines within 5 of a cited block changed (an annotation, a guard, an argument). Skim the listed statements |
+| `uncited_changes` | A file in the folder of a cited file changed, was added or removed, and no checked note cites it. Decide whether a note should cover it |
 | `note_issues` | `untracked`, `edited` (its claims are still checked), `missing`, `invalid_record`, `different_source_root` |
 
 `--strict` exits 1 when something needs review or nothing was checked (`strict_failures` says why). `--format github` prints annotations. `--discover <paths>` also lists routes no note mentions, since `check` cannot see new features.
 
-For each flagged claim, reopen the code and follow the call, condition or query far enough to confirm the meaning, then update the sentence. `check` sees changes only in recorded lines: new callers, new features and settings elsewhere need another look. Keep links to notes you did not refresh and say under coverage which those are. When submitting a note that has `claims.json` entries, supply all of them.
+For each flagged claim, reopen the code and follow the call, condition or query far enough to confirm the meaning, then update the sentence. `check` reads recorded lines closely, the lines around them as `changed_elsewhere` and the folders of cited files as `uncited_changes`. Saving a note as reviewed takes new fingerprints for both. New callers, new features and settings elsewhere need another look. Keep links to notes you did not refresh and say under coverage which those are. When submitting a note that has `claims.json` entries, supply all of them.
 
 ## JSON plan
 

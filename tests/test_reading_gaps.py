@@ -234,6 +234,8 @@ class ExplorePolicy {
         code, report, error = self.draft(text, {"src/": "주문 흐름만 요청받아 점수 계산은 다루지 않음"})
         self.assertEqual(code, 0, (report, error))
         self.assertGreater(report["explained_gaps"], 0)
+        # What gaps.json explains was settled, so the save does not report it as left over.
+        self.assertNotIn("unread", report.get("gaps", {}))
         # Refreshing a saved handover reports the list without stopping.
         (self.root / "draft/gaps.json").unlink()
         code, report, error = self.draft(text + " 고침")

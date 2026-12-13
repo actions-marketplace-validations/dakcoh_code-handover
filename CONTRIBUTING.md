@@ -46,7 +46,7 @@ python -m unittest discover -s tests
 | `jsonout.py` | 들여쓰기 없이 레코드를 한 줄씩 내는 JSON 출력 |
 | `note_state.py`, `markdown_links.py`, `document_render.py` | 노트 상태 추적, 링크 검사와 전달 검사, 고정 템플릿 렌더링 |
 | `evidence_changes.py`, `feature_coverage.py`, `citations.py` | 근거 변경 감지, 등록된 기능과 문서 설명의 대조, 인용 표기 정리와 확인 |
-| `reading_gaps.py`, `decision_rules.py`, `number_check.py`, `claim_check.py` | `handover.py gaps`: 읽지 않은 계산 코드와 설정, 인용하지 않은 기준값, 근거와 다른 숫자, 근거 없는 설명 찾기 |
+| `reading_gaps.py`, `decision_rules.py`, `number_check.py`, `claim_check.py`, `repeated_lists.py` | `handover.py gaps`: 읽지 않은 계산 코드와 설정, 인용하지 않은 기준값, 근거와 다른 숫자, 근거 없는 설명, 여러 곳에 따로 적힌 같은 목록 찾기 |
 | `decorator_routes.py` | 데코레이터·라우터 호출로 쓴 라우트 등록(Python, NestJS, Go) |
 
 `python tests/coverage_report.py [--min 90] [--missing probe.py]`는 표준 라이브러리만으로 스크립트의 줄 커버리지를 재고 실행되지 않은 줄을 함수별로 보여 줍니다(Python 3.12 이상, 하위 프로세스 포함). CI가 Python 3.13에서 최소 90%를 요구합니다.

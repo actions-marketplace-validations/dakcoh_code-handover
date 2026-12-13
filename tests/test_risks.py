@@ -131,6 +131,10 @@ class RiskTests(WorkspaceTestCase):
     def rows(self, kind, **options):
         return [row for row in self.risks("--kind", kind, "--limit", "50")["risks"] if row["kind"] == kind]
 
+    def test_several_kinds_follow_one_option(self):
+        kinds = {row["kind"] for row in self.risks("--kind", "swallowed_exception", "unread_setting", "--limit", "50")["risks"]}
+        self.assertEqual(kinds, {"swallowed_exception", "unread_setting"})
+
     def test_catch_blocks_that_only_log_or_return_a_default_are_listed(self):
         rows = {(row["path"].rsplit("/", 1)[-1], row["line"]): row["detail"] for row in self.rows("swallowed_exception")}
         self.assertEqual(rows[("Publisher.java", 7)], "logs only")

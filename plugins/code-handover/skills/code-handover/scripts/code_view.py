@@ -126,7 +126,7 @@ def code_view(root, args, read_text):
     book = pages(blocks, args.chars)
     page = args.page
     if book and page > len(book):
-        raise ValueError(f"There are {len(book)} pages.")
+        raise ValueError(f"--page {page} is past the end: {len(book)} page(s); use --page 1 to {len(book)}.")
     out = list(book[page - 1]) if book else []
     notes = [f"page {page}/{max(len(book), 1)}, {len(blocks)} files"]
     if page < len(book):
