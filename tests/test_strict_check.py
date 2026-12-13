@@ -98,9 +98,11 @@ class StrictCheckTests(WorkspaceTestCase):
                                str(self.source), "--strict", "--format", "github"], capture_output=True)
         lines = [line for line in done.stdout.decode("utf-8").splitlines() if line.startswith("::")]
         self.assertEqual(done.returncode, 0)
-        self.assertEqual(len(lines), 1)
+        self.assertEqual(len(lines), 2)
         self.assertIn("mvc/OrderController.java:15 is now line 16", lines[0])
-        self.assertTrue(lines[0].startswith("::notice file="))
+        # The other files of the cited folders changed too, and no note cites them.
+        self.assertIn("Files beside cited ones changed and no note cites them: jpa/Order.java (changed)", lines[1])
+        self.assertTrue(all(line.startswith("::notice file=") for line in lines))
 
     def test_a_real_change_still_fails_when_other_lines_only_moved(self):
         for name, old in (("mvc/OrderController.java", "service.cancel(id)"), ("jpa/JpaCancellation.java", None)):

@@ -8,7 +8,13 @@ import os
 from pathlib import Path
 import re
 
-from probe import read_text
+from probe import MAX_TEXT_BYTES, read_text
+from source_scope import excluded, link_or_junction, source_path
+
+# Lines on each side of a cited block whose change is worth a skim: an annotation, a guard or a new argument.
+NEAR = 5
+# Files beside the cited ones that are fingerprinted, per folder. A larger folder is left out.
+FOLDER_LIMIT = 200
 
 
 PREFIX = "<!-- code-handover evidence-v1:"
@@ -61,8 +67,13 @@ class SourceBlocks:
         if lines[line - 1:line - 1 + len(block)] != block:
             found = lines[line - 1] if line <= len(lines) else f"(the file has only {len(lines)} lines)"
             raise ValueError(f"Reviewed excerpt does not match {path}:{line}; the file has {found[:80]!r} there")
+        # The window keeps its full length past the end of the file, so lines added at the end count as nearby.
+        start = max(1, line - NEAR)
+        length = line + len(block) + NEAR - start
         span = {"path": path, "line": line, "length": len(block), "first": fingerprint(block[0]),
-                "sha256": fingerprint("\n".join(block))}
+                "sha256": fingerprint("\n".join(block)),
+                "near": fingerprint("\n".join(lines[start - 1:start - 1 + length])), "near_from": start,
+                "near_length": length}
         return {**span, "unique": len(self.positions(span, lines)) == 1}
 
     @staticmethod
@@ -79,6 +90,34 @@ class SourceBlocks:
                 offsets[fingerprint(value)].append(n)
             self.starts[path] = offsets
         return [n + 1 for n in self.starts[path].get(span["first"], ()) if self.same(span, lines, n)]
+
+    def near_changed(self, span, offset):
+        """Whether the lines around a block that did not change are different now."""
+        if "near" not in span:
+            return False
+        lines = self.read(span["path"]) or []
+        start = span["near_from"] - 1 + offset
+        return start < 0 or fingerprint("\n".join(lines[start:start + span["near_length"]])) != span["near"]
+
+    def folder(self, name):
+        """Short fingerprints of the readable files in one source folder, or None when it is too large or unreadable."""
+        try:
+            path = source_path(self.root, name) if name != "." else self.root
+            entries = sorted(path.iterdir())
+        except (ValueError, OSError):
+            return None
+        files = {}
+        for entry in entries:
+            try:
+                if excluded(self.root, entry) or link_or_junction(entry) or not entry.is_file():
+                    continue
+                with entry.open("rb") as handle:
+                    files[entry.name] = hashlib.sha256(handle.read(MAX_TEXT_BYTES + 1)).hexdigest()[:16]
+            except OSError:
+                continue
+            if len(files) > FOLDER_LIMIT:
+                return None
+        return files
 
     def compare(self, span):
         lines = self.read(span["path"])
@@ -166,6 +205,20 @@ def add_cited(record, statements, sources, note, before=None):
     return {**source_ref(sources.root, note), "claims": claims, **({"cited": cited} if cited else {})}
 
 
+def folder_prints(record, sources, before=None):
+    """Fingerprint the files beside the cited ones, so that `check` can name a changed or new file no note cites.
+
+    As with statements, a folder keeps its earlier fingerprints until someone saves the note as reviewed.
+    """
+    earlier = before.get("folders") if before and isinstance(before.get("folders"), dict) else {}
+    folders = {}
+    for name in sorted({Path(span["path"]).parent.as_posix() for spans in record["claims"].values() for span in spans}):
+        files = earlier.get(name) if isinstance(earlier.get(name), dict) else sources.folder(name)
+        if files is not None:
+            folders[name] = files
+    return {**record, "folders": folders} if folders else record
+
+
 def cleared_warnings(before, after, sources):
     """Stale citations whose sentence was reworded or removed, so that saving the note stops warning about them."""
     kept = after["claims"] if after else {}
@@ -182,6 +235,12 @@ def valid_record(record):
         return False
     if not isinstance(record.get("source_rel", record.get("source")), str):
         return False
+    folders = record.get("folders", {})
+    if not isinstance(folders, dict) or not all(
+            isinstance(name, str) and isinstance(files, dict)
+            and all(isinstance(key, str) and isinstance(value, str) for key, value in files.items())
+            for name, files in folders.items()):
+        return False
     for spans in record["claims"].values():
         if not isinstance(spans, list):
             return False
@@ -189,7 +248,9 @@ def valid_record(record):
             if not (isinstance(span, dict) and isinstance(span.get("path"), str)
                     and all(type(span.get(key)) is int and span[key] > 0 for key in ("line", "length"))
                     and all(isinstance(span.get(key), str) for key in ("sha256", "first"))
-                    and type(span.get("unique", False)) is bool):
+                    and type(span.get("unique", False)) is bool
+                    and isinstance(span.get("near", ""), str)
+                    and all(type(span.get(key, 1)) is int and span.get(key, 1) > 0 for key in ("near_from", "near_length"))):
                 return False
     return True
 
@@ -286,3 +347,26 @@ def check_note(name, record, sources, result, note):
         # Lines that only shifted still say what the claim says. The citation is off, the claim is not.
         shifted = all(change["status"] == "moved" for change in changes)
         result["moved" if shifted else "review"].append({"note": name, "claim": claim, "evidence": changes})
+    # A file with a stale claim is reopened anyway.
+    flagged = {change["path"] for item in result["review"] if item["note"] == name for change in item["evidence"]}
+    nearby = defaultdict(list)
+    for claim, spans in record["claims"].items():
+        for span in spans:
+            offset = shift(span_key(span), observations[span_key(span)])
+            if span["path"] not in flagged and offset is not None and sources.near_changed(span, offset):
+                if claim not in nearby[span["path"]]:
+                    nearby[span["path"]].append(claim)
+    result["changed_elsewhere"].extend({"note": name, "path": path, "claims": claims}
+                                       for path, claims in sorted(nearby.items()))
+    cited = {span["path"] for spans in record["claims"].values() for span in spans}
+    result.setdefault("cited_paths", set()).update(cited)
+    for folder, files in sorted(record.get("folders", {}).items()):
+        now = sources.folder(folder)
+        if now is None:
+            continue
+        for file in sorted(set(files) | set(now)):
+            path = file if folder == "." else f"{folder}/{file}"
+            if path not in cited and files.get(file) != now.get(file):
+                status = "added" if file not in files else "removed" if file not in now else "changed"
+                item = result["uncited_changes"].setdefault(path, {"status": status, "notes": []})
+                item["notes"].append(name)

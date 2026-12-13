@@ -442,8 +442,8 @@ def main():
     add_scope_flags(unused_cmd)
     risks_cmd = commands.add_parser("risks", help="List candidate failure and operations traps to read in source")
     risks_cmd.add_argument("paths", nargs="+")
-    risks_cmd.add_argument("--kind", action="append", choices=list(KINDS),
-                           help="Only this kind of candidate (repeatable); default is every kind")
+    risks_cmd.add_argument("--kind", action="extend", nargs="+", choices=list(KINDS),
+                           help="Only this kind of candidate (one or more, after the paths); default is every kind")
     risks_cmd.add_argument("--max-files", type=positive, default=3000)
     add_scope_flags(risks_cmd)
     code_cmd = commands.add_parser("code", help="Print many files at once as compact numbered text, one page per call")

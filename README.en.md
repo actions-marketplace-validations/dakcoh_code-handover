@@ -107,7 +107,9 @@ python handover.py --output <docs folder> check --root <source folder> --strict
 | Wrong docs or source folder | Fails; it never passes without checking anything |
 | The line only moved | Passes with a notice |
 | Someone edited the document by hand | The recorded evidence is still checked |
-| A line no document cites changed | Not reported |
+| A line within 5 of a cited one changed | Passes; the statement is listed to skim |
+| Another file in a cited folder changed or was added | Passes; listed as a file no note covers |
+| Any other folder changed | Not reported |
 | A new route no document mentions | Listed when you add `--discover <source folder>` |
 
 </details>
@@ -122,7 +124,7 @@ python handover.py --output <docs folder> check --root <source folder> --strict
 | Statements the code contradicts | 2 of about 230 |
 | Statements listed for another look after the code changed | 12 |
 
-One of them said that editing a pet ignores the number in the URL; that bug had indeed been fixed. It missed one statement whose changed line the document did not cite.
+One of them said that editing a pet ignores the number in the URL; that bug had indeed been fixed. It missed one statement whose changed line the document did not cite. The current main branch also reports changes next to cited lines, and in the same trial it caught that statement.
 
 **With and without the skill.** Up to 0.3.0 we compared one real service, the same model, one run each. Read it as a trend.
 

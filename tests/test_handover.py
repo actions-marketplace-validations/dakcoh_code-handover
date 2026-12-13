@@ -333,6 +333,52 @@ class ClaimChangeTests(WorkspaceTestCase):
             dst.write(b"user edit")
         self.assertEqual(check(self.out, self.root, ["flows/change.md"])["note_issues"], {"flows/change.md": "edited"})
 
+    def test_a_change_outside_the_cited_lines_is_listed_once_per_file(self):
+        self.file.write_text(self.body + "void other() { delete(); }\n")
+        result = check(self.out, self.root, ["flows/change.md"])
+        self.assertEqual((result["review"], result["moved"], result["unchanged_claims"]), ([], [], 2))
+        self.assertEqual(result["changed_elsewhere"],
+                         [{"note": "flows/change.md", "path": "Handle.java", "claims": ["saves", "entry"]}])
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            handover.annotations(result, self.out, self.root)
+        self.assertIn("Lines next to cited ones changed, skim them: Handle.java (2 statement(s))",
+                      output.getvalue())
+        self.docs["flows/change.md"]["previous"] = snapshot(self.out / "flows/change.md")[0]["revision"]
+        self.save()
+        self.assertEqual(check(self.out, self.root, ["flows/change.md"])["changed_elsewhere"], [])
+
+    def test_a_claim_already_flagged_or_a_far_change_is_not_listed_again(self):
+        self.file.write_text(self.body.replace("allowed", "!allowed") + "// more\n")
+        result = check(self.out, self.root, ["flows/change.md"])
+        self.assertEqual([item["claim"] for item in result["review"]], ["saves"])
+        self.assertEqual(result["changed_elsewhere"], [])
+        recheck = self.cite("".join(f"line{n}\n" for n in range(1, 21)), (1, "line1"))
+        lines = [f"line{n}" for n in range(1, 21)]
+        self.assertEqual(recheck("\n".join(lines[:19] + ["far"]) + "\n")[1]["changed_elsewhere"], [])
+        self.assertEqual(recheck("\n".join(lines[:3] + ["near"] + lines[4:]) + "\n")[1]["changed_elsewhere"],
+                         [{"note": "index.md", "path": "a.py", "claims": ["c1"]}])
+
+    def test_a_new_or_changed_file_beside_cited_ones_is_named_until_a_reviewed_save(self):
+        (self.root / "Other.java").write_text("class Other {}\n")
+        (self.root / ".env").write_text("SECRET=1\n")
+        result = check(self.out, self.root, ["flows/change.md"])
+        self.assertEqual(result["uncited_changes"],
+                         [{"path": "Other.java", "status": "added", "notes": ["flows/change.md"]}])
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            handover.annotations(result, self.out, self.root)
+        self.assertIn("Files beside cited ones changed and no note cites them: Other.java (added)", output.getvalue())
+        self.docs["flows/change.md"]["previous"] = snapshot(self.out / "flows/change.md")[0]["revision"]
+        self.save()
+        self.assertEqual(check(self.out, self.root, ["flows/change.md"])["uncited_changes"], [])
+        from evidence_changes import SourceBlocks, folder_prints
+        record = {"source": str(self.root), "claims": {"c": [{"path": "Handle.java"}]}}
+        self.assertEqual(folder_prints(record, SourceBlocks(self.root), {"folders": {".": {"A": "1"}}})["folders"],
+                         {".": {"A": "1"}})
+        self.assertNotIn("folders", folder_prints({**record, "claims": {"c": [{"path": "gone/x.java"}]}},
+                                                  SourceBlocks(self.root)))
+
     def cite(self, body, *spans):
         """Save one claim per (line, text) over a fresh file, and return a function that checks an edited file."""
         root = self.root / "cite"

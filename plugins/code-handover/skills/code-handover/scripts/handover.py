@@ -14,7 +14,7 @@ from probe import add_source_scope_flags
 from citations import Citations, require_citations
 from document_render import dense_lines, draft_sections, plan_example, render_document
 from evidence_changes import (PREFIX, SourceBlocks, add_cited, capture_claims, check_note, cleared_warnings,
-                              record_root, reviewed_claims, valid_record)
+                              folder_prints, record_root, reviewed_claims, valid_record)
 from feature_coverage import collect_features, draft_gaps, undocumented_routes, verify_features
 from jsonout import dump_json
 from markdown_links import NOTE, file_links, note_path, validate_delivery, verified_links
@@ -116,7 +116,8 @@ def settle_gaps(output, source, folder):
             "cite it. For unbacked, read the code the sentence is about, correct it and cite that code, link the note "
             "that does, or delete it. Give the reason a place does not matter in "
             f"{GAP_REASONS} in the draft folder, as "
-            '{"src/Price.java": "why the reader does not need it"}. A folder ending in / covers what is below it, and '
+            '{"src/Price.java": "why the reader does not need it"}. An unbacked row is keyed by its path as listed, '
+            "the note's title. A folder ending in / covers what is below it, and "
             "* covers everything when the user asked for part of the project."))
     return count
 
@@ -218,6 +219,8 @@ def plan_note(output, source, name, doc, replace, sources, citations):
         known = [span["path"] for spans in before["claims"].values() for span in spans] if before else []
         evidence = add_cited(kept, citations.statements(body, known), sources, path, before)
         cleared = tuple(cleared_warnings(before, evidence, sources)) if before else ()
+    if evidence is not None and evidence is not prior:
+        evidence = folder_prints(evidence, sources, before if doc.get("track_citations") else None)
     same_document = state["state"] == "generated" and not state.get("legacy") and body == old_body
     if same_document and evidence == prior:
         return NotePlan(path, state, old_body, body, None, None, tracked=len(evidence["claims"]) if evidence else 0)
@@ -330,7 +333,7 @@ def save_locked(output, source, docs, replace):
 
 def check(output, source, notes, discover=None):
     sources = SourceBlocks(source)
-    result = {"review": [], "moved": [], "note_issues": {}, "unchanged_claims": 0, "coverage": sources.coverage}
+    result = {"review": [], "moved": [], "changed_elsewhere": [], "uncited_changes": {}, "note_issues": {}, "unchanged_claims": 0, "coverage": sources.coverage}
     selected = list(dict.fromkeys(notes or ["index.md"]))
     for name in selected:
         path = note_path(output, name)
@@ -356,6 +359,9 @@ def check(output, source, notes, discover=None):
                     child = link.relative_to(output).as_posix()
                     if NOTE.fullmatch(child) and child not in selected:
                         selected.append(child)
+    cited = result.pop("cited_paths", set())
+    result["uncited_changes"] = [{"path": path, **item} for path, item in sorted(result["uncited_changes"].items())
+                                 if path not in cited]
     result["notes_checked"] = selected
     if discover:
         texts = []
@@ -434,6 +440,18 @@ def annotations(result, output, root, strict=False):
         more = f"; and {len(lines) - 5} more" if len(lines) > 5 else ""
         message = workflow_data(f"Cited lines moved but did not change: {shown}{more}")
         print(f"::notice file={workflow_property(repository_path(output / note).as_posix())}::{message}")
+    elsewhere = {}
+    for item in result.get("changed_elsewhere", []):
+        elsewhere.setdefault(item["note"], []).append(f"{item['path']} ({len(item['claims'])} statement(s))")
+    for note, files in elsewhere.items():
+        shown = "; ".join(files[:5]) + (f"; and {len(files) - 5} more" if len(files) > 5 else "")
+        message = workflow_data(f"Lines next to cited ones changed, skim them: {shown}")
+        print(f"::notice file={workflow_property(repository_path(output / note).as_posix())}::{message}")
+    beside = [f"{item['path']} ({item['status']})" for item in result.get("uncited_changes", [])]
+    if beside:
+        shown = "; ".join(beside[:10]) + (f"; and {len(beside) - 10} more" if len(beside) > 10 else "")
+        message = workflow_data(f"Files beside cited ones changed and no note cites them: {shown}")
+        print(f"::notice file={workflow_property(repository_path(output / 'index.md').as_posix())}::{message}")
     for item in result.get("undocumented_routes", {}).get("listed", []):
         message = workflow_data(f"Registered {item['entry']} is not mentioned in the checked handover notes")
         path = repository_path(root / item["path"]).as_posix()
@@ -512,8 +530,16 @@ def gap_counts(gaps):
 def saved_gaps(source, args):
     """The same list after a save, so it is seen even by an author who skipped the command."""
     try:
+        reasons = gap_reasons(args.draft) if getattr(args, "draft", None) is not None else {}
         args.draft = args.plan = None
-        return find_gaps(source, args, SAVED_GAPS)
+        gaps = find_gaps(source, args, SAVED_GAPS)
+        # Rows the draft's gaps.json explains were settled before the save, so they are not left over.
+        for kind in BLOCKING:
+            kept = [row for row in gaps[kind] if not explained(row["path"], reasons)]
+            if f"{kind}_total" in gaps:
+                gaps[f"{kind}_total"] -= len(gaps[kind]) - len(kept)
+            gaps[kind] = kept
+        return gaps
     except (OSError, ValueError):
         return None  # notes without citations, or an unreadable file; the save itself succeeded
 
