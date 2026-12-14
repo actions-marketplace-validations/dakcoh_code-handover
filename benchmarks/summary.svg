@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="code-handover 측정 요약">
+  <style>
+    .bg { fill: #ffffff; } .card { fill: #f6f8fa; stroke: #e5e7eb; }
+    .t1 { fill: #191919; } .t2 { fill: #666666; } .grid { stroke: #e7e7e7; } .base { stroke: #c2c2c2; }
+    .blue { fill: #257de0; } .gray { fill: #c2c2c2; } .accent { fill: #2370cd; }
+    text { font-family: -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; font-variant-numeric: tabular-nums; }
+    .num { font-size: 40px; font-weight: 700; } .unit { font-size: 18px; font-weight: 600; }
+    .lbl { font-size: 15px; font-weight: 600; } .sub { font-size: 13px; }
+    .h { font-size: 16px; font-weight: 700; } .val { font-size: 17px; font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; } .card { fill: #161b22; stroke: #30363d; }
+      .t1 { fill: #efefef; } .t2 { fill: #9c9c9c; } .grid { stroke: #30363d; } .base { stroke: #474747; }
+      .blue { fill: #338ced; } .gray { fill: #5a5a5a; } .accent { fill: #519ced; }
+    }
+  </style>
+  <rect class="bg" width="900" height="430" rx="16"/>
+  <rect class="card" x="20.0" y="20" width="273" height="150" rx="12"/>
+  <text x="44.0" y="78"><tspan class="num accent">0</tspan><tspan class="unit t2" dx="6">/ 265</tspan></text>
+  <text class="lbl t1" x="44.0" y="112">낡은 설명 판정 오류</text>
+  <text class="sub t2" x="44.0" y="136">인용한 코드를 고친 시험 265회</text>
+  <text class="sub t2" x="44.0" y="155">누락 0 · 오탐 0</text>
+  <rect class="card" x="313.5" y="20" width="273" height="150" rx="12"/>
+  <text x="337.5" y="78"><tspan class="num accent">4</tspan><tspan class="unit t2" dx="6">분</tspan></text>
+  <text class="lbl t1" x="337.5" y="112">두 달 치 코드 변경 반영</text>
+  <text class="sub t2" x="337.5" y="136">설명 22개 수정 · 인용 40곳 자동 수정</text>
+  <text class="sub t2" x="337.5" y="155">남은 확인 항목 0</text>
+  <rect class="card" x="607.0" y="20" width="273" height="150" rx="12"/>
+  <text x="631.0" y="78"><tspan class="num accent">98.5</tspan><tspan class="unit t2" dx="6">%</tspan></text>
+  <text class="lbl t1" x="631.0" y="112">공개 예시의 설명 정확도</text>
+  <text class="sub t2" x="631.0" y="136">정확 322 / 327 · 틀림 0</text>
+  <text class="sub t2" x="631.0" y="155">PetClinic, 노트 14개</text>
+  <rect class="card" x="20" y="190" width="860" height="220" rx="12"/>
+  <text class="h t1" x="44" y="226">인수인계 질문 24개, 문서만 읽고 답한 점수</text>
+  <text class="sub t2" x="44" y="248">실제 서비스(Spring Boot · Nuxt) · Sonnet 채점</text>
+  <line class="base" x1="200.0" y1="268" x2="200.0" y2="372"/>
+  <text class="sub t2" x="200.0" y="392" text-anchor="middle">0</text>
+  <line class="grid" x1="360.0" y1="268" x2="360.0" y2="372"/>
+  <text class="sub t2" x="360.0" y="392" text-anchor="middle">6</text>
+  <line class="grid" x1="520.0" y1="268" x2="520.0" y2="372"/>
+  <text class="sub t2" x="520.0" y="392" text-anchor="middle">12</text>
+  <line class="grid" x1="680.0" y1="268" x2="680.0" y2="372"/>
+  <text class="sub t2" x="680.0" y="392" text-anchor="middle">18</text>
+  <line class="grid" x1="840.0" y1="268" x2="840.0" y2="372"/>
+  <text class="sub t2" x="840.0" y="392" text-anchor="middle">24점</text>
+  <text class="lbl t1" x="184" y="299" text-anchor="end">스킬 없음</text>
+  <path class="gray" d="M200,280H395.0a5,5 0 0 1 5,5V303a5,5 0 0 1 -5,5H200Z"/>
+  <text class="val t1" x="412.0" y="300">7.5</text>
+  <text class="lbl t1" x="184" y="345" text-anchor="end">code-handover</text>
+  <path class="blue" d="M200,326H571.7a5,5 0 0 1 5,5V349a5,5 0 0 1 -5,5H200Z"/>
+  <text class="val t1" x="588.7" y="346">14.1</text>
+  <text class="sub t2" x="632.7" y="345">4회 평균 · 약 1.9배</text>
+</svg>

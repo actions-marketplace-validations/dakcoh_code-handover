@@ -43,6 +43,7 @@ npx skills add dakcoh/code-handover --skill code-handover --skill handover-revie
 | 특정 동작의 결과와 실패 조건 | `/code-handover` 주문 취소 버튼에서 저장과 후속 이벤트까지 따라가줘. |
 | 구성 요소의 역할 | `/code-handover` 웹, API, 배치가 각각 무엇을 맡는지 정리해줘. |
 | 문서가 최신 코드와 맞는지 | `/handover-review` 이 인수인계 문서를 현재 코드와 대조해줘. |
+| 코드가 바뀐 뒤 문서 고치기 | `/code-handover` docs/ 아래 인수인계 문서를 최신 코드에 맞게 고쳐줘. |
 | 인수인계에서 빠진 것 | `/handover-audit` 인수인계할 때 부족한 부분을 점검해줘. |
 
 </details>
@@ -50,6 +51,8 @@ npx skills add dakcoh/code-handover --skill code-handover --skill handover-revie
 ## 무엇을 만들어 주나요?
 
 `index.md` 하나만 열면 됩니다. 맡은 업무를 고르면 상세 문서로 이어집니다.
+
+> **실제 결과물:** 공개 프로젝트 Spring PetClinic Microservices를 한 문장 요청으로 정리한 [예시 문서](examples/petclinic/)가 있습니다. 손으로 고치지 않은 그대로입니다.
 
 ```text
 docs/shop_code-handover/shop_20261210090000/
@@ -85,12 +88,18 @@ flowchart LR
 문서의 설명마다 근거가 된 코드 줄을 기억해 둡니다. 그 줄이 바뀌면 다시 확인할 설명을 짚어 줍니다. GitHub Actions에 넣으면 PR마다 자동으로 검사합니다.
 
 ```yaml
-- uses: dakcoh/code-handover@v0.4.0
+- uses: dakcoh/code-handover@v0.5.0
   with:
     docs: docs/shop_code-handover/shop_20261210090000
 ```
 
 PR의 검사 화면에는 다시 읽을 설명, 근처가 바뀐 설명, 문서가 다루지 않는 새 파일을 표로 요약합니다. 전체 예시는 [handover-drift.yml](examples/handover-drift.yml)에 있습니다.
+
+알린 설명은 이렇게 요청하면 고쳐 줍니다. 위치만 옮겨진 인용은 자동으로 고치고, 내용이 바뀐 설명은 코드를 다시 읽고 고칩니다.
+
+```text
+/code-handover docs/ 아래 인수인계 문서를 최신 코드에 맞게 고쳐줘.
+```
 
 <details>
 <summary><b>내 PC에서 검사하기와 판정 기준</b></summary>
@@ -120,25 +129,9 @@ python handover.py --output <문서 폴더> refresh --root <소스 폴더> --dra
 
 ## 효과는 어느 정도인가요?
 
-**0.4.0 사용 시험.** 공개 프로젝트 [Spring PetClinic Microservices](https://github.com/spring-petclinic/spring-petclinic-microservices)의 2026년 10월 코드로 인수인계 문서를 만들고, 두 달 뒤의 코드와 대조했습니다.
+<p align="center"><img src="benchmarks/summary.svg" width="860" alt="낡은 설명 판정 오류 0/265, 두 달 치 코드 변경 4분 반영, 공개 예시 설명 정확도 98.5%, 인수인계 질문 24개에서 스킬 없음 7.5점 대 code-handover 14.1점"></p>
 
-| 확인한 것 | 결과 |
-|---|---|
-| 문서 작성 | 문서 12개, 5분 29초 |
-| 코드와 어긋난 설명 | 약 230개 중 2개 |
-| 코드가 바뀐 뒤 다시 확인하라고 알린 설명 | 12개 |
-
-예를 들어 ‘반려동물을 수정할 때 주소의 번호를 무시한다’는 설명을 짚었고, 실제로 그 오류가 고쳐져 있었습니다. 다만 문서가 인용하지 않은 줄이 바뀐 설명 하나는 알리지 못했습니다. 그 뒤 고친 지금 판은 인용한 줄 근처의 변경도 알려, 같은 시험에서 그 설명도 짚었습니다.
-
-**스킬이 없을 때와 비교.** 0.3.0까지는 실제 서비스 하나를 같은 모델로 인수인계해 비교했습니다. 한 번씩 실행한 결과라 경향으로만 보세요.
-
-| | 0.3.0 이전 | 0.3.0 | 스킬 없음 |
-|---|:---:|:---:|:---:|
-| 문서만 읽고 답할 수 있는 질문 (40점 만점) | **27.0** | 25.5 | 24.0 |
-| 무작위로 뽑은 문장 30개 중 정확한 문장 | 28 | 26 | **30** |
-| 작성 시간 | 13.7분 | 15.6분 | **8.4분** |
-
-**처음 쓰는 문서는 스킬이 더 낫다고 말할 수 없습니다.** 장점은 코드가 바뀐 뒤에 나타납니다. 문서가 인용한 코드를 155번 고쳐 본 시험에서 틀려진 설명을 모두 찾았고, 잘못 짚은 것은 없었습니다. 영역별 점수와 이후 버전의 결과, 한계는 [비교 결과](benchmarks/results.md)에 있습니다.
+측정 방법과 전체 결과는 [비교 결과](benchmarks/results.md)에, 정확도를 잰 공개 예시는 [examples/petclinic](examples/petclinic/)에 있습니다.
 
 ## 어떤 기술을 지원하나요?
 
@@ -159,4 +152,4 @@ python handover.py --output <문서 폴더> refresh --root <소스 폴더> --dra
 
 ---
 
-현재 버전 **0.4.0** · [변경 이력](CHANGELOG.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
+현재 버전 **0.5.0** · [변경 이력](CHANGELOG.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)

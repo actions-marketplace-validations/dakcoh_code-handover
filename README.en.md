@@ -43,6 +43,7 @@ Without a scope, it first shows the components and main business functions, then
 | What one action does and how it fails | `/code-handover` Follow the cancel-order button to the stored change and its events. |
 | Who owns what | `/code-handover` Explain what the web app, API and batch job are each responsible for. |
 | Whether a document still matches the code | `/handover-review` Check this handover against the current code. |
+| Updating the document after the code changed | `/code-handover` Update the handover under docs/ to the current code. |
 | What a handover is missing | `/handover-audit` Check how ready this project is to hand over. |
 
 </details>
@@ -50,6 +51,8 @@ Without a scope, it first shows the components and main business functions, then
 ## What you get
 
 Open `index.md` and pick the work you own; it links to the details.
+
+> **Real output:** see the [example handover](examples/petclinic/) of the public project Spring PetClinic Microservices, written from a one-line request with no hand edits (in Korean).
 
 ```text
 docs/shop_code-handover/shop_20261210090000/
@@ -87,12 +90,18 @@ The fixed headings are Korean; the text follows the language you ask in.
 Each statement remembers the code lines behind it. When those lines change, the statement is listed for another look. Add it to GitHub Actions to check every pull request.
 
 ```yaml
-- uses: dakcoh/code-handover@v0.4.0
+- uses: dakcoh/code-handover@v0.5.0
   with:
     docs: docs/shop_code-handover/shop_20261210090000
 ```
 
 The run summary of the pull request tables the statements to reread, the ones next to changed lines and new files no note covers. See [handover-drift.yml](examples/handover-drift.yml) for the whole file.
+
+Ask like this to fix what it flags. Citations whose lines only moved are renumbered automatically; statements whose code changed are reread and corrected.
+
+```text
+/code-handover Update the handover under docs/ to the current code.
+```
 
 <details>
 <summary><b>Check on your own machine, and what counts as a failure</b></summary>
@@ -122,25 +131,9 @@ python handover.py --output <docs folder> refresh --root <source folder> --draft
 
 ## Does it help?
 
-**Trying 0.4.0.** We wrote a handover for a public project, [Spring PetClinic Microservices](https://github.com/spring-petclinic/spring-petclinic-microservices), as of October 2026, then compared it with the code two months later.
+<p align="center"><img src="benchmarks/summary.en.svg" width="860" alt="0 of 265 wrong drift verdicts, two months of changes applied in 4 minutes, 98.5% accuracy in the public example, 7.5 without the skill versus 14.1 with code-handover on 24 handover questions"></p>
 
-| What we checked | Result |
-|---|---|
-| Writing the document | 12 notes in 5 min 29 s |
-| Statements the code contradicts | 2 of about 230 |
-| Statements listed for another look after the code changed | 12 |
-
-One of them said that editing a pet ignores the number in the URL; that bug had indeed been fixed. It missed one statement whose changed line the document did not cite. The current main branch also reports changes next to cited lines, and in the same trial it caught that statement.
-
-**With and without the skill.** Up to 0.3.0 we compared one real service, the same model, one run each. Read it as a trend.
-
-| | Before 0.3.0 | 0.3.0 | No skill |
-|---|:---:|:---:|:---:|
-| Questions answerable from the document (out of 40) | **27.0** | 25.5 | 24.0 |
-| Accurate sentences in a random sample of 30 | 28 | 26 | **30** |
-| Time to write | 13.7 min | 15.6 min | **8.4 min** |
-
-**We cannot say the skill writes a better first draft.** It pays off after the code changes: over 155 edits to cited lines, it found every statement that had gone wrong and raised no false alarms. Scores by area, later versions and the limits are in the [results](benchmarks/results.md) (Korean).
+Method and full results are in the [results](benchmarks/results.md) (Korean); the public example measured for accuracy is in [examples/petclinic](examples/petclinic/).
 
 ## What it supports
 
@@ -159,4 +152,4 @@ It **only reads** your code and writes documents to the folder you choose. The t
 
 ---
 
-Version **0.4.0** · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+Version **0.5.0** · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)

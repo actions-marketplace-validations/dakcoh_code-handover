@@ -8,4 +8,4 @@
 py -m unittest discover -s tests
 ```
 
-실제 서비스의 소스와 그로부터 만든 문서, 실행 로그는 저장소에 두지 않는다. 자세한 기준은 [CONTRIBUTING.md](CONTRIBUTING.md)를 따른다.
+실제 서비스의 소스와 그로부터 만든 문서, 실행 로그는 저장소에 두지 않는다. 공개 오픈소스로 만든 예시 문서만 출처와 라이선스를 밝혀 `examples/`에 둘 수 있다. 자세한 기준은 [CONTRIBUTING.md](CONTRIBUTING.md)를 따른다.
