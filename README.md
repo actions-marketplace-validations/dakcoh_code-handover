@@ -51,6 +51,8 @@ npx skills add dakcoh/code-handover --skill code-handover --skill handover-revie
 
 `index.md` 하나만 열면 됩니다. 맡은 업무를 고르면 상세 문서로 이어집니다.
 
+> **실제 결과물:** 공개 프로젝트 Spring PetClinic Microservices를 한 문장 요청으로 정리한 [예시 문서](examples/petclinic/)가 있습니다. 손으로 고치지 않은 그대로입니다.
+
 ```text
 docs/shop_code-handover/shop_20261210090000/
 ├── index.md               먼저 열기 · 서비스 요약, 구성도, 읽을 순서
@@ -122,7 +124,7 @@ python handover.py --output <문서 폴더> refresh --root <소스 폴더> --dra
 
 <p align="center"><img src="benchmarks/summary.svg" width="860" alt="낡은 설명 판정 오류 0/265, 두 달 치 코드 변경 4분 반영, 공개 예시 설명 정확도 98.5%, 인수인계 질문 24개에서 스킬 없음 7.5점 대 code-handover 14.1점"></p>
 
-측정 방법과 전체 결과는 [비교 결과](benchmarks/results.md)에 있습니다.
+측정 방법과 전체 결과는 [비교 결과](benchmarks/results.md)에, 정확도를 잰 공개 예시는 [examples/petclinic](examples/petclinic/)에 있습니다.
 
 ## 어떤 기술을 지원하나요?
 

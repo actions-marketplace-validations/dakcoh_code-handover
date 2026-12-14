@@ -51,6 +51,8 @@ Without a scope, it first shows the components and main business functions, then
 
 Open `index.md` and pick the work you own; it links to the details.
 
+> **Real output:** see the [example handover](examples/petclinic/) of the public project Spring PetClinic Microservices, written from a one-line request with no hand edits (in Korean).
+
 ```text
 docs/shop_code-handover/shop_20261210090000/
 ├── index.md               start here: summary, diagram, reading order
@@ -124,7 +126,7 @@ python handover.py --output <docs folder> refresh --root <source folder> --draft
 
 <p align="center"><img src="benchmarks/summary.en.svg" width="860" alt="0 of 265 wrong drift verdicts, two months of changes applied in 4 minutes, 98.5% accuracy in the public example, 7.5 without the skill versus 14.1 with code-handover on 24 handover questions"></p>
 
-Method and full results are in the [results](benchmarks/results.md) (Korean).
+Method and full results are in the [results](benchmarks/results.md) (Korean); the public example measured for accuracy is in [examples/petclinic](examples/petclinic/).
 
 ## What it supports
 
