@@ -43,6 +43,7 @@ Without a scope, it first shows the components and main business functions, then
 | What one action does and how it fails | `/code-handover` Follow the cancel-order button to the stored change and its events. |
 | Who owns what | `/code-handover` Explain what the web app, API and batch job are each responsible for. |
 | Whether a document still matches the code | `/handover-review` Check this handover against the current code. |
+| Updating the document after the code changed | `/code-handover` Update the handover under docs/ to the current code. |
 | What a handover is missing | `/handover-audit` Check how ready this project is to hand over. |
 
 </details>
@@ -95,6 +96,12 @@ Each statement remembers the code lines behind it. When those lines change, the 
 ```
 
 The run summary of the pull request tables the statements to reread, the ones next to changed lines and new files no note covers. See [handover-drift.yml](examples/handover-drift.yml) for the whole file.
+
+Ask like this to fix what it flags. Citations whose lines only moved are renumbered automatically; statements whose code changed are reread and corrected.
+
+```text
+/code-handover Update the handover under docs/ to the current code.
+```
 
 <details>
 <summary><b>Check on your own machine, and what counts as a failure</b></summary>

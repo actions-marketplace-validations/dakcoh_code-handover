@@ -43,6 +43,7 @@ npx skills add dakcoh/code-handover --skill code-handover --skill handover-revie
 | 특정 동작의 결과와 실패 조건 | `/code-handover` 주문 취소 버튼에서 저장과 후속 이벤트까지 따라가줘. |
 | 구성 요소의 역할 | `/code-handover` 웹, API, 배치가 각각 무엇을 맡는지 정리해줘. |
 | 문서가 최신 코드와 맞는지 | `/handover-review` 이 인수인계 문서를 현재 코드와 대조해줘. |
+| 코드가 바뀐 뒤 문서 고치기 | `/code-handover` docs/ 아래 인수인계 문서를 최신 코드에 맞게 고쳐줘. |
 | 인수인계에서 빠진 것 | `/handover-audit` 인수인계할 때 부족한 부분을 점검해줘. |
 
 </details>
@@ -93,6 +94,12 @@ flowchart LR
 ```
 
 PR의 검사 화면에는 다시 읽을 설명, 근처가 바뀐 설명, 문서가 다루지 않는 새 파일을 표로 요약합니다. 전체 예시는 [handover-drift.yml](examples/handover-drift.yml)에 있습니다.
+
+알린 설명은 이렇게 요청하면 고쳐 줍니다. 위치만 옮겨진 인용은 자동으로 고치고, 내용이 바뀐 설명은 코드를 다시 읽고 고칩니다.
+
+```text
+/code-handover docs/ 아래 인수인계 문서를 최신 코드에 맞게 고쳐줘.
+```
 
 <details>
 <summary><b>내 PC에서 검사하기와 판정 기준</b></summary>
