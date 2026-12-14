@@ -2,7 +2,7 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 사용합니다.
 
-## Unreleased
+## 0.5.0 · 2026-12-14
 
 ### 변경
 
