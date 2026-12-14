@@ -122,25 +122,9 @@ python handover.py --output <docs folder> refresh --root <source folder> --draft
 
 ## Does it help?
 
-**Trying 0.4.0.** We wrote a handover for a public project, [Spring PetClinic Microservices](https://github.com/spring-petclinic/spring-petclinic-microservices), as of October 2026, then compared it with the code two months later.
+<p align="center"><img src="benchmarks/summary.en.svg" width="860" alt="0 of 265 wrong drift verdicts, two months of changes applied in 4 minutes, 98.5% accuracy in the public example, 7.5 without the skill versus 14.1 with code-handover on 24 handover questions"></p>
 
-| What we checked | Result |
-|---|---|
-| Writing the document | 12 notes in 5 min 29 s |
-| Statements the code contradicts | 2 of about 230 |
-| Statements listed for another look after the code changed | 12 |
-
-One of them said that editing a pet ignores the number in the URL; that bug had indeed been fixed. It missed one statement whose changed line the document did not cite. The current main branch also reports changes next to cited lines, and in the same trial it caught that statement.
-
-**With and without the skill.** Up to 0.3.0 we compared one real service, the same model, one run each. Read it as a trend.
-
-| | Before 0.3.0 | 0.3.0 | No skill |
-|---|:---:|:---:|:---:|
-| Questions answerable from the document (out of 40) | **27.0** | 25.5 | 24.0 |
-| Accurate sentences in a random sample of 30 | 28 | 26 | **30** |
-| Time to write | 13.7 min | 15.6 min | **8.4 min** |
-
-**We cannot say the skill writes a better first draft.** It pays off after the code changes: over 155 edits to cited lines, it found every statement that had gone wrong and raised no false alarms. Scores by area, later versions and the limits are in the [results](benchmarks/results.md) (Korean).
+Method and full results are in the [results](benchmarks/results.md) (Korean).
 
 ## What it supports
 
