@@ -2,6 +2,12 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 사용합니다.
 
+## Unreleased
+
+### 변경
+
+- `code-handover` 스킬에 로고와 짧은 설명(`agents/openai.yaml`)을 넣었습니다. Codex 앱과 ClawHub의 스킬 목록에 표시됩니다.
+
 ## 0.5.1 · 2026-12-15
 
 ### 변경

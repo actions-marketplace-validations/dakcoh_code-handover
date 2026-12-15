@@ -96,6 +96,14 @@ class SkillTests(unittest.TestCase):
                 self.assertEqual(meta["name"], directory.name)
                 self.assertTrue(meta["description"].strip())
 
+    def test_listing_icons_exist_inside_the_skill(self):
+        skill = SKILLS / "code-handover"
+        listing = (skill / "agents/openai.yaml").read_text(encoding="utf-8")
+        icons = re.findall(r'icon_(?:small|large): "\./([^"]+)"', listing)
+        self.assertEqual(len(icons), 2)
+        for icon in icons:
+            self.assertEqual((skill / icon).read_bytes(), (REPO / "docs/assets/logo.svg").read_bytes())
+
     def test_development_entry_point_uses_the_canonical_skill(self):
         local = REPO / ".agents/skills/code-handover-local/SKILL.md"
         self.assertTrue(frontmatter(local)["name"].startswith("code-handover"))
