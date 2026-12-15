@@ -2,11 +2,16 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 사용합니다.
 
-## Unreleased
+## 0.5.2 · 2026-12-15
 
 ### 변경
 
+- 한국어가 아닌 노트에는 영어 소제목을 씁니다. `handover.py example`이 `draft_en`으로 보여 주며, 노트 끝에 자동으로 붙는 파일 목록과 첫 장 링크도 노트의 언어를 따릅니다. 이전에는 영어 문서에도 한국어 소제목과 문구가 들어갔습니다. 한국어 노트와 이미 저장한 노트는 그대로입니다.
 - `code-handover` 스킬에 로고와 짧은 설명(`agents/openai.yaml`)을 넣었습니다. Codex 앱과 ClawHub의 스킬 목록에 표시됩니다.
+
+### 보안
+
+- `prod.env`, `api.env.local`처럼 이름이 `.env`로 시작하지 않는 환경 파일도 읽지 않습니다. 이전에는 `.env`로 시작하는 파일만 건너뛰어서, `probe.py`가 이런 파일의 값을 출력할 수 있었습니다.
 
 ## 0.5.1 · 2026-12-15
 

@@ -17,7 +17,7 @@ CHECKS = re.compile(r"==|!=|\.equals(?:IgnoreCase)?\(|\bWHERE\b|\bAND\b|\bOR\b|\
                     r"|\b(?:find|count|exists|delete|get|select|query)\w*By\w*\(", re.I)
 COMPARES = re.compile(r"==|!=|<>|\.equals(?:IgnoreCase)?\(|\bWHERE\b|\bHAVING\b|\bNOT\s+IN\b", re.I)
 SKIPPED_SUFFIXES = {".md", ".txt", ".rst", ".adoc"}
-SETTING_SUFFIXES = {".yml", ".yaml", ".properties", ".env", ".conf", ".toml"}
+SETTING_SUFFIXES = {".yml", ".yaml", ".properties", ".conf", ".toml"}
 CODE_ROWS = 12
 
 

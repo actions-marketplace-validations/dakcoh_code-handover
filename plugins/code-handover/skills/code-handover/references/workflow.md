@@ -22,12 +22,12 @@ draft/
   claims.json          (optional)
 ```
 
-`python handover.py example` prints the `##` headings each note needs, in order. The [document standard](document-standard.md) says what belongs in each note and how to write it. Beyond that:
+`python handover.py example` prints the `##` headings each note needs, in order: `draft` for Korean notes, `draft_en` for any other language. The [document standard](document-standard.md) says what belongs in each note and how to write it. Beyond that:
 
 - **Index:** the service's purpose and what its user gets, then each application or job at the same level. Name a user role only when the source supports it. Put date, source basis, scope and destination under coverage.
 - **Detail note:** the business answer first. A flow keeps execution order and names caller, receiver and data at each handoff; a receiver you could not find is marked as unverified there.
 - **One fact, one note.** What happens on failure, when something runs and what changes a state are explained once, with the evidence. Other notes link to it.
-- **Citations:** `OrderService.java:37` in inline code, with folders in front when several files share the name. `save` shortens names, moves scattered citations to the end of the paragraph or cell, and lists full paths under `## 인용한 파일`. Cite the registration for “this exists” and the call, branch or query for “this happens”. Links go only to notes and images inside the output folder.
+- **Citations:** `OrderService.java:37` in inline code, with folders in front when several files share the name. `save` shortens names, moves scattered citations to the end of the paragraph or cell, and lists full paths at the end of the note, in its language. Cite the registration for “this exists” and the call, branch or query for “this happens”. Links go only to notes and images inside the output folder.
 - **Every cited line is tracked** under the sentence that cites it. `claims.json` adds deciding lines the text does not cite: `{"details/flows/order.md": {"주문 취소 조건": [{"path": "src/Order.java", "line": 12, "text": "<the complete line>"}]}}`.
 
 ## Verify whole-project coverage
@@ -111,4 +111,4 @@ For a program that builds the notes: `save --plan <plan.json>`, or the JSON on s
   "claims": {"취소 조건": [{"path": "src/Order.java", "line": 12, "text": "<the complete lines>"}]}}}}
 ```
 
-Every section is required, and so is `index.md`. An older index without `business_map` and `stack` can be replayed unchanged.
+Add `"language": "en"` to a document for the English headings. Every section is required, and so is `index.md`. An older index without `business_map` and `stack` can be replayed unchanged.

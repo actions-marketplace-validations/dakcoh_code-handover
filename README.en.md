@@ -90,7 +90,7 @@ The fixed headings are Korean; the text follows the language you ask in.
 Each statement remembers the code lines behind it. When those lines change, the statement is listed for another look. Add it to GitHub Actions to check every pull request.
 
 ```yaml
-- uses: dakcoh/code-handover@v0.5.1
+- uses: dakcoh/code-handover@v0.5.2
   with:
     docs: docs/shop_code-handover/shop_20261210090000
 ```
@@ -152,4 +152,4 @@ It **only reads** your code and writes documents to the folder you choose. The t
 
 ---
 
-Version **0.5.1** · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+Version **0.5.2** · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)

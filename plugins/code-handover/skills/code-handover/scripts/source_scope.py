@@ -3,6 +3,7 @@
 from fnmatch import fnmatchcase
 import os
 from pathlib import Path
+import re
 import stat
 
 
@@ -13,6 +14,7 @@ EXCLUDED_DIRS = {
 }
 OUTPUT_DIRS = {"build", "dist", "target", "coverage"}
 SOURCE_DIRS = {"src", "pages", "components"}
+ENVIRONMENT_FILE = re.compile(r"\.env(?:\.(?:local|dev|development|test|qa|stage|staging|prod|production))?$")
 SECRET_SUFFIXES = {".key", ".pem", ".p12", ".pfx", ".jks", ".tfstate", ".kdbx"}
 JAVA_BUILD_NAMES = {"pom.xml", "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", "gradle.properties"}
 MANIFEST_NAMES = JAVA_BUILD_NAMES | {
@@ -31,7 +33,7 @@ def is_manifest(path):
 
 def excluded(root, path):
     name = path.name.lower()
-    if (name in EXCLUDED_DIRS or name.startswith(".env") or name == ".jqwik-database"
+    if (name in EXCLUDED_DIRS or name.startswith(".env") or ENVIRONMENT_FILE.search(name) or name == ".jqwik-database"
             or path.suffix.lower() in SECRET_SUFFIXES | {".log"}):
         return True
     if name not in OUTPUT_DIRS:

@@ -1,6 +1,6 @@
 {
   "name": "code-handover",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Write handover documents backed by code citations, and find the statements to recheck when the code changes.",
   "author": {
     "name": "dakcoh"

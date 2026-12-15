@@ -133,6 +133,13 @@ class DocumentationLinkTests(unittest.TestCase):
 
 
 class TemplateDocumentationTests(unittest.TestCase):
+    def test_english_templates_have_the_same_sections(self):
+        folder = PLUGIN / "skills/code-handover/references/templates"
+        for template in folder.glob("*.md"):
+            english = (folder / "en" / template.name).read_text(encoding="utf-8")
+            self.assertEqual(re.findall(r"\$(\w+)", english), re.findall(r"\$(\w+)", template.read_text(encoding="utf-8")))
+            self.assertNotRegex(english, "[가-힣]")
+
     def test_workflow_lists_the_section_keys_of_every_template(self):
         skill = PLUGIN / "skills/code-handover/references"
         workflow = (skill / "workflow.md").read_text(encoding="utf-8")
