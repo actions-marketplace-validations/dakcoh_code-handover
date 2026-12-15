@@ -46,8 +46,7 @@ Keep a JSON object outside the handover directory. Copy each discovered ID exact
 }
 ```
 
-- **Documented** requires a note linked from the index and the exact heading text. A simple local redirect with an explicit status has a source-derived `expected_row`. Put it in a table with old URL, new URL and HTTP status in that order. For other entries use the reviewed `statement` as a complete visible line, list item or table cell. Include the registration line and decisive source excerpts in `evidence`. Use the same evidence in the saved note's claims so later changes can be tracked.
-A `statement` is compared with the visible line, list item or table cell exactly. In a Markdown table a literal `|` is written `\|` in the note, and the statement must use the same text the reader sees.
+- **Documented** requires a note linked from the index and the exact heading text. A simple local redirect with an explicit status has a source-derived `expected_row`. Put it in a table with old URL, new URL and HTTP status in that order. For other entries use the reviewed `statement` as a complete visible line, list item or table cell. Include the registration line and decisive source excerpts in `evidence`. Use the same evidence in the saved note's claims so later changes can be tracked. A `statement` is compared with the visible line, list item or table cell exactly. In a Markdown table a literal `|` is written `\|` in the note, and the statement must use the same text the reader sees.
 - **Supporting** is for ancillary controls and links. Supply a reason and exact source evidence covering the registration. Fold repeated links or controls into their business feature when the interaction matters to the user.
 - **Unverified** requires a reason explaining what would establish the behavior. Make that gap visible in the handover's coverage. The check reports it as incomplete.
 

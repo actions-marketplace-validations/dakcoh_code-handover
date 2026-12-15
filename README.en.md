@@ -83,14 +83,14 @@ flowchart LR
 
 **When a cancellation is refused** · An order that has shipped cannot be cancelled. The customer sees "This order is already on its way." (`OrderService.java:37`)
 
-The fixed headings are Korean; the text follows the language you ask in.
+The document follows the language you ask in. Section headings are Korean in a Korean document and English in any other.
 
 ## It tells you when the code changes
 
 Each statement remembers the code lines behind it. When those lines change, the statement is listed for another look. Add it to GitHub Actions to check every pull request.
 
 ```yaml
-- uses: dakcoh/code-handover@v0.5.2
+- uses: dakcoh/code-handover@v0.5.3
   with:
     docs: docs/shop_code-handover/shop_20261210090000
 ```
@@ -146,10 +146,12 @@ It can document any language. For these, the tools follow the code further.
 | React, Express, static HTML | Requests on screens and the server routes |
 | Flask, FastAPI, Django, NestJS, Go | Route lists |
 
+Sources in legacy Korean encodings (CP949, EUC-KR) can be read too.
+
 ## Is it safe?
 
 It **only reads** your code and writes documents to the folder you choose. The tools make no network requests and start no other programs, and a [test](tests/test_security.py) checks that every time. See the [security policy](SECURITY.md).
 
 ---
 
-Version **0.5.2** · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+Version **0.5.3** · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)

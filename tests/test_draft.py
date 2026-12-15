@@ -1,6 +1,7 @@
 """`save --draft` publishes a folder of Markdown notes, and `validate` points at lines that are hard to read."""
 
 import json
+import os
 import unittest
 
 from support import WRITER, WorkspaceTestCase, make_files, run_cli
@@ -53,6 +54,19 @@ class DraftTests(DraftWorkspace):
         self.assertIn("[인수인계 첫 장으로](../../index.md)", note)
         self.assertEqual(run_cli(WRITER, "--output", str(self.out), "check", "--root", str(self.source), "--strict")[0], 0)
         self.assertEqual(self.save()[1]["written"], [])
+
+    def test_a_linked_record_folder_is_refused_and_nothing_is_written_behind_it(self):
+        elsewhere = self.root / "elsewhere"
+        elsewhere.mkdir()
+        self.out.mkdir()
+        link = self.out / ".code-handover"
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(elsewhere), str(link))
+        else:
+            link.symlink_to(elsewhere, target_is_directory=True)
+        self.assertIn("Linked output path", str(self.save()))
+        self.assertEqual((list(elsewhere.iterdir()), (self.out / "index.md").exists()), ([], False))
 
     def write_english(self):
         example = plan_example()["draft_en"]

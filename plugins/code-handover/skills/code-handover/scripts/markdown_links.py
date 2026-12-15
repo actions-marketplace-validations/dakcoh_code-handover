@@ -21,6 +21,8 @@ def note_path(output, name):
         raise ValueError(f"Invalid note name: {name}")
     path = output / name
     ancestry = [path, *(parent for parent in path.parents if parent.is_relative_to(output))]
+    ancestry.insert(0, path.parent / ".code-handover")  # `save` writes the evidence record here
+    ancestry.insert(0, path.parent / ".code-handover" / f"{path.name}.json")
     for part in reversed(ancestry):
         if os.path.lexists(part) and link_or_junction(part):
             raise ValueError(f"Linked output path: {part}")

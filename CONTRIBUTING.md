@@ -22,9 +22,9 @@ python -m unittest discover -s tests
 
 | 다루는 범위 | 파일 |
 |---|---|
-| 소스 탐색과 읽기 | `test_probe.py`, `test_probe_commands.py`, `test_code_view.py`, `test_encodings.py` |
+| 소스 탐색과 읽기 | `test_probe.py`, `test_probe_commands.py`, `test_reach.py`, `test_code_view.py`, `test_encodings.py` |
 | 요청과 라우트 추적 | `test_web_links.py`, `test_web_trace_markup.py`, `test_decorator_routes.py` |
-| 위험 후보와 빠진 내용 찾기 | `test_risks.py`, `test_reading_gaps.py` |
+| 위험 후보와 빠진 내용 찾기 | `test_risks.py`, `test_reading_gaps.py`, `test_repeated_lists.py` |
 | 초안, 저장, 인용, 전달 검증 | `test_handover.py`, `test_draft.py`, `test_citations.py`, `test_evidence_validation.py`, `test_delivery_validation.py` |
 | 코드 변경 감지 | `test_strict_check.py`(기본 동작은 `test_handover.py`) |
 | 채점 도구 | `test_benchmark.py`, `test_docs_benchmark.py` |
@@ -41,10 +41,11 @@ python -m unittest discover -s tests
 | `source_scope.py`, `path_roles.py` | 분석할 파일 선택과 제외, 경로 역할 분류 |
 | `web_links.py`, `nuxt_requests.py`, `nuxt_services.py`, `route_traces.py`, `deployment_routes.py`, `spring_routes.py` | HTTP 요청과 처리기 연결, Nuxt 추적, Compose·Nginx 전달 경로 |
 | `code_view.py` | 여러 파일을 주석 없이 줄 번호와 함께 보여 주기(`probe.py code`) |
+| `reach.py` | 값이나 설정이 정해지는 곳과 판단에 쓰이는 곳을 모듈별로 정리(`probe.py reach`) |
 | `risk_hints.py` | 예외를 삼키는 곳, 읽지 않는 설정, 삭제 처리기 같은 위험 후보 목록(`probe.py risks`) |
 | `java_evidence.py`, `source_lex.py`, `unused_java.py` | Java·웹 소스의 근거 줄, 주석 구분, 미사용 후보 |
 | `jsonout.py` | 들여쓰기 없이 레코드를 한 줄씩 내는 JSON 출력 |
-| `note_state.py`, `markdown_links.py`, `document_render.py` | 노트 상태 추적, 링크 검사와 전달 검사, 고정 템플릿 렌더링 |
+| `note_state.py`, `markdown_links.py`, `document_render.py` | 노트 상태 추적, 링크 검사와 전달 검사, 한국어·영어 고정 템플릿 렌더링 |
 | `evidence_changes.py`, `feature_coverage.py`, `citations.py` | 근거 변경 감지, 등록된 기능과 문서 설명의 대조, 인용 표기 정리와 확인 |
 | `reading_gaps.py`, `decision_rules.py`, `number_check.py`, `claim_check.py`, `repeated_lists.py` | `handover.py gaps`: 읽지 않은 계산 코드와 설정, 인용하지 않은 기준값, 근거와 다른 숫자, 근거 없는 설명, 여러 곳에 따로 적힌 같은 목록 찾기 |
 | `decorator_routes.py` | 데코레이터·라우터 호출로 쓴 라우트 등록(Python, NestJS, Go) |

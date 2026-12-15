@@ -29,6 +29,6 @@ XML과 HTML 요소는 파서로 읽고, Java·클라이언트 스크립트·SQL�
 기간·수량·등급처럼 Java 상수가 결과를 결정하면 호출 파일의 import에서 선언 타입을 확인하고 두 파일을 `web-links --java-constants`로 조사한다. `java_constant` 후보는 타입을 명시한 대문자 필드 참조와 선택한 최상위 타입의 `static final` 선언을 연결한다. 선언 값과 사용 분기를 직접 읽고 하나의 업무 설명에 둘 다 기록한다. 정적 import, 중첩 타입, 외부 설정값은 심볼 검색으로 확인한다.
 
 1. **요청 또는 화면.** Spring MVC에서는 클래스의 `@RequestMapping`과 메서드 매핑을 조합해 HTTP 메서드와 경로를 확인한다. Servlet/JSP에서는 `web.xml`이나 `@WebServlet`의 URL 매핑, JSP의 form action 또는 화면 요청, 처리기와 실제 뷰 연결을 대조한다. [Spring MVC 공식 문서](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html)
-2. **실제 구현과 조건.** 컨트롤러가 사용하는 서비스·인터페이스를 찾고, 구현 후보가 여러 개면 빈 선언·`@Qualifier`·프로필 설정 중 저장소에서 확인되는 근거로 연결한다. 요청 ID와 입력값이 업무 조건과 상태 변경에 어떻게 쓰이는지 확인한다.
+2. **실제 구현과 조건.** 컨트롤러가 사용하는 서비스·인터페이스를 찾고, 구현 후보가 여러 개면 스프링 빈(bean) 선언·`@Qualifier`·프로필 설정 중 저장소에서 확인되는 근거로 연결한다. 요청 ID와 입력값이 업무 조건과 상태 변경에 어떻게 쓰이는지 확인한다.
 3. **저장과 데이터.** MyBatis는 Java 메서드를 XML의 `namespace`와 statement `id`에 연결한 뒤 파라미터, SQL 조건, 변경 컬럼을 확인한다. JPA는 엔티티 매핑, Repository 메서드·쿼리, 저장·변경 코드, 스키마나 마이그레이션을 대조한다. 호출로 확인한 상태 변경과 실제 커밋 시점은 트랜잭션 근거를 기준으로 기록한다. [MyBatis 공식 문서](https://mybatis.org/mybatis-3/sqlmap-xml.html)
 4. **업무 경계.** 이벤트 발행에서 이벤트 타입이나 토픽, 페이로드와 등록된 소비자를 확인한다. 런타임 프로필에 따른 연결이나 외부 소비자가 소스에서 확인되지 않으면 마지막으로 확인한 호출을 제시한다. 테스트 코드는 관련 조건의 근거로 쓰고, 실제 실행 결과는 관찰한 경우에만 기록한다.
