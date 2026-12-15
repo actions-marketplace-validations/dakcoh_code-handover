@@ -6,7 +6,7 @@ Code Handover reads a local source tree and writes Markdown into a handover fold
 
 | Part | Reads | Writes |
 |---|---|---|
-| `scripts/*.py` (Python 3.9+, standard library only) | The source root you pass with `--root` (text files only, size-capped; dependency caches and secret-style env files are skipped) | The `--output` handover folder: Markdown notes and `.code-handover/` evidence records. Nothing else |
+| `scripts/*.py` (Python 3.9+, standard library only) | The source root you pass with `--root` (text files only, size-capped; dependency caches, key files and environment files such as `.env` and `prod.env` are skipped) | The `--output` handover folder: Markdown notes and `.code-handover/` evidence records. Nothing else; a linked note or record folder is refused |
 | `hooks/session-start.cjs` (optional, plugin installs only) | `docs/` in the session folder, to find an existing `index.md` | Nothing. It prints one line of context |
 | `SKILL.md` and `references/` | – | – |
 

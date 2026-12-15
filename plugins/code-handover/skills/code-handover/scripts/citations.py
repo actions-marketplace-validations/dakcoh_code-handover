@@ -21,11 +21,17 @@ SHORT = re.compile(ONE)
 RUN = re.compile(rf"{ONE}(?:[ \t]*[,·][ \t]*{ONE})+")
 GROUP = re.compile(rf"[ \t]*\({ONE}(?:[ \t]*[,·][ \t]*{ONE})*\)")
 SHORTENED = re.compile(r"/?(?:\.{3}|…)/?")
-LIST_HEADING = "인용한 파일"
-LIST_INTRO = "본문에 파일명으로 적은 소스의 위치입니다."
-LIST = re.compile(rf"\n*^## {LIST_HEADING}[ \t]*\n.*?(?=^## |^\[인수인계 첫 장으로\]|\Z)", re.M | re.S)
+# What `save` adds to a note, in the language of the note: heading, introduction, way back to the index.
+LIST_HEADING = {"ko": "인용한 파일", "en": "Cited files"}
+LIST_INTRO = {"ko": "본문에 파일명으로 적은 소스의 위치입니다.", "en": "Full paths of the files named in the text."}
+BACK_LABEL = {"ko": "인수인계 첫 장으로", "en": "Back to the handover index"}
+BACK = "|".join(map(re.escape, BACK_LABEL.values()))
+# An author may use the plain English heading for a section of their own, so the introduction must follow it.
+LIST = re.compile(rf"\n*^## (?:{LIST_HEADING['ko']}|{LIST_HEADING['en']}(?=[ \t]*\n\s*{re.escape(LIST_INTRO['en'])}))"
+                  rf"[ \t]*\n.*?(?=^## |^\[(?:{BACK})\]|\Z)", re.M | re.S)
 LISTED = re.compile(r"^- \x60([^\x60\n]+)\x60[ \t]*$", re.M)
-RETURN_LINK = re.compile(r"\n*^(\[인수인계 첫 장으로\]\([^)\n]*\))\s*\Z", re.M)
+RETURN_LINK = re.compile(rf"\n*^(\[(?:{BACK})\]\([^)\n]*\))\s*\Z", re.M)
+HANGUL = re.compile("[가-힣]")
 # These names do not say which file they are, so the folder stays with them.
 COMMON_STEMS = {"index", "main", "mod", "page", "route", "layout", "default", "__init__", "application", "build",
                 "package", "pom", "config", "settings"}
@@ -36,6 +42,14 @@ LISTED_CHOICES = 4
 def listed_files(body):
     """Full paths a published note lists for the file names in its text."""
     return [path for section in LIST.findall(body.replace("\r\n", "\n")) for path in LISTED.findall(section)]
+
+
+def note_language(body, previous=""):
+    """Language of the text `save` adds: Korean for a Korean note, English for a note in any other language."""
+    if f"## {LIST_HEADING['ko']}" in previous:
+        return "ko"
+    prose = CODE.sub("", body)
+    return "en" if re.search(r"[^\W\d_]{2}", prose) and not HANGUL.search(prose) else "ko"
 
 
 def ends_with(full, tail):
@@ -118,7 +132,7 @@ class Citations:
             return f"{path}:{last} is past the end of the file ({len(lines)} lines)"
         return None
 
-    def readable(self, body, previous=""):
+    def readable(self, body, previous="", language=None):
         """The body as it is published, and the citations in it that a reader could not follow."""
         hints = list(dict.fromkeys(listed_files(body) + listed_files(previous)))
         stripped = LIST.sub("\n\n", body)
@@ -148,7 +162,8 @@ class Citations:
                 pieces += [gather_citations(text[place:match.start()]), match[0]]
                 place = match.end()
         text = "".join(pieces) + gather_citations(text[place:])
-        return add_list(text, [path for path, name in names.items() if name != path]), list(problems)
+        return add_list(text, [path for path, name in names.items() if name != path],
+                        language or note_language(body, previous)), list(problems)
 
 
     def statements(self, body, known=()):
@@ -203,12 +218,12 @@ def gather_citations(text):
     return "\n".join(lines)
 
 
-def add_list(body, paths):
+def add_list(body, paths, language):
     if not paths:
         return body
     back = RETURN_LINK.search(body)
     text = (body[:back.start()] if back else body).rstrip()
-    text += f"\n\n## {LIST_HEADING}\n\n{LIST_INTRO}\n\n" + "\n".join(f"- `{path}`" for path in paths) + "\n"
+    text += f"\n\n## {LIST_HEADING[language]}\n\n{LIST_INTRO[language]}\n\n" + "\n".join(f"- `{path}`" for path in paths) + "\n"
     return text + (f"\n{back[1]}\n" if back else "")
 
 

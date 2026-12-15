@@ -29,7 +29,7 @@ python "<skill-dir>/scripts/probe.py" --root "<repo>" verify --at src/orders/can
 
 ## Limits
 
-- A build or package manifest marks a module, and conventional output folders, dependency caches, secrets, links and plain directories in the root `.gitignore` are skipped. `src/api/src/main/java/example/target/` is still source when `src/api/pom.xml` exists. Name an ignored folder to read it, `--no-gitignore` walks everything, `--exclude` drops a path.
+- A build or package manifest marks a module, and conventional output folders, dependency caches, links and plain directories in the root `.gitignore` are skipped. So are environment files (`.env*`, `prod.env`, `api.env.local`) and key files; name the settings they hold from the code that reads them. `src/api/src/main/java/example/target/` is still source when `src/api/pom.xml` exists. Name an ignored folder to read it, `--no-gitignore` walks everything, `--exclude` drops a path.
 - Files that are not UTF-8 are read as Korean CP949 when that yields Hangul (`coverage.encodings` names them); other encodings and files over 2 MB are skipped and reported. `coverage.stopped_at` means a limit cut the result: raise `--limit` or `--max-files`, or narrow the path, before saying something does not exist.
 - **Recheck citations.** `verify` reports `matched`, `moved`, `ambiguous`, `not_found`, `missing_file` or `unreadable` for each `--at`. Use `--anchors <file>` with `[["path", 42, "text"]]` when the shell would rewrite quotes. `--strict` needs the complete line, captured when you first read it, and exits nonzero on any difference.
 - Without Python, use file listing, search and numbered reads, and say so.

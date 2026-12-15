@@ -12,7 +12,7 @@ import tempfile
 from typing import NamedTuple, Optional
 
 from probe import add_source_scope_flags
-from citations import Citations, require_citations
+from citations import BACK_LABEL, Citations, require_citations
 from document_render import dense_lines, draft_sections, plan_example, render_document
 from evidence_changes import (PREFIX, SourceBlocks, add_cited, capture_claims, check_note, cleared_warnings,
                               folder_prints, record_root, reviewed_claims, valid_record)
@@ -63,7 +63,8 @@ def read_draft(folder):
             raise ValueError(f"Invalid note name: {name}")
         text = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
         kind = expected_template(name)
-        documents[name] = {"template": kind, "sections": draft_sections(kind, text, name), "draft": text}
+        sections, language = draft_sections(kind, text, name)
+        documents[name] = {"template": kind, "language": language, "sections": sections, "draft": text}
     if not documents:
         raise ValueError(f"No Markdown notes in the draft folder: {folder}")
     claims = folder / "claims.json"
@@ -191,15 +192,16 @@ def plan_note(output, source, name, doc, replace, sources, citations):
         if doc["template"] != expected:
             raise ValueError(f"Use the {expected} template for {name}")
     body = render_document(doc, old_body if state["state"] == "generated" else None).replace("\r\n", "\n")
+    language = doc.get("language", "ko") if "template" in doc else None
     problems = []
     if body != old_body:
         # The draft may itself be a published note, whose file list says what its short names mean.
-        body, problems = citations.readable(body, f"{doc.get('draft', '')}\n\n{old_body}")
+        body, problems = citations.readable(body, f"{doc.get('draft', '')}\n\n{old_body}", language)
     if "template" in doc and name != "index.md":
         index = output / "index.md"
         if index not in file_links(body, path, output, source, portable=True):
             back = os.path.relpath(index, path.parent).replace(os.sep, "/")
-            body = body.rstrip() + f"\n\n[인수인계 첫 장으로]({back})\n"
+            body = body.rstrip() + f"\n\n[{BACK_LABEL[language]}]({back})\n"
     if MARKER.match(body) or body.startswith(PREFIX):
         raise ValueError(f"Pass only the Markdown body for {name}")
     if state["state"] == "generated" and prior is not None:

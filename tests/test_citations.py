@@ -3,7 +3,7 @@
 import unittest
 
 from support import WorkspaceTestCase, make_files
-from citations import Citations, listed_files
+from citations import Citations, listed_files, note_language
 from evidence_changes import SourceBlocks
 from handover import save, snapshot
 
@@ -41,6 +41,17 @@ class CitationTests(WorkspaceTestCase):
     def test_a_citation_is_published_as_a_file_name_with_its_path_at_the_end(self):
         self.assertEqual(self.published(f"취소합니다 (`{ORDER}:2`)."), "취소합니다 (`OrderService.java:2`)." + listing(ORDER))
         self.assertEqual(listed_files(self.published(f"`{ORDER}:3 cancel`, `{ORDER}:1-2`")), [ORDER])
+
+    def test_the_list_follows_the_language_of_the_note(self):
+        self.assertIn("## Cited files\n", self.published(f"Cancels the order (`{ORDER}:2`)."))
+        self.assertEqual(listed_files((self.out / "index.md").read_text(encoding="utf-8")), [ORDER])
+        own = "Read these.\n\n## Cited files\n\nThe author wrote this part.\n"
+        self.assertEqual(self.published(own), own)
+
+    def test_an_english_note_keeps_the_korean_list_it_was_published_with(self):
+        self.assertEqual(note_language("Cancels the order."), "en")
+        self.assertEqual(note_language("Cancels the order.", listing(ORDER)), "ko")
+        self.assertEqual(note_language("注文を取り消します。"), "en")
 
     def test_any_form_that_fits_one_file_is_accepted(self):
         for cited in ("OrderService.java", "src/OrderService.java", "./" + ORDER, "api/.../OrderService.java",

@@ -145,6 +145,18 @@ class CitationTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("by design", report["error"])
 
+    def test_named_environment_files_never_reach_the_output(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("prod.env", "api.env.local", "PROD.ENV"):
+                (root / name).write_text("ORDER_KEY=synthetic-secret\n", encoding="utf-8")
+                for command in (("reach", "ORDER_KEY"), ("search", "ORDER_KEY", "."), ("read", name)):
+                    with self.subTest(name=name, command=command[0]):
+                        self.assertNotIn("synthetic-secret", str(run_cli(PROBE, "--root", str(root), *command)))
+                (root / name).unlink()
+            (root / "config.env.ts").write_text("export const limit = ORDER_KEY\n", encoding="utf-8")
+            self.assertIn("config.env.ts", str(run_cli(PROBE, "--root", str(root), "reach", "ORDER_KEY")))
+
     def test_anchors_file_keeps_quotes_that_a_shell_would_strip(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

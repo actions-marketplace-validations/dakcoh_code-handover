@@ -1,10 +1,11 @@
 """`save --draft` publishes a folder of Markdown notes, and `validate` points at lines that are hard to read."""
 
 import json
+import os
 import unittest
 
 from support import WRITER, WorkspaceTestCase, make_files, run_cli
-from document_render import dense_lines
+from document_render import dense_lines, plan_example
 
 FLOW = "details/flows/cancel.md"
 HEADINGS = {
@@ -53,6 +54,51 @@ class DraftTests(DraftWorkspace):
         self.assertIn("[인수인계 첫 장으로](../../index.md)", note)
         self.assertEqual(run_cli(WRITER, "--output", str(self.out), "check", "--root", str(self.source), "--strict")[0], 0)
         self.assertEqual(self.save()[1]["written"], [])
+
+    def test_a_linked_record_folder_is_refused_and_nothing_is_written_behind_it(self):
+        elsewhere = self.root / "elsewhere"
+        elsewhere.mkdir()
+        self.out.mkdir()
+        link = self.out / ".code-handover"
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(elsewhere), str(link))
+        else:
+            link.symlink_to(elsewhere, target_is_directory=True)
+        self.assertIn("Linked output path", str(self.save()))
+        self.assertEqual((list(elsewhere.iterdir()), (self.out / "index.md").exists()), ([], False))
+
+    def write_english(self):
+        example = plan_example()["draft_en"]
+        for name, kind in (("index.md", "index.md"), (FLOW, "details/flows/<flow>.md")):
+            lines = ["# Cancel an order"]
+            for heading in example[kind][1:]:
+                text = f"[Cancel]({FLOW})" if heading == "## Reading order by component" else \
+                    "Cancels the order (`api/src/OrderService.java:2`)."
+                lines += ["", heading, "", text]
+            (self.draft / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_an_english_note_gets_no_korean_text(self):
+        self.write_english()
+        code, _, error = self.save()
+        self.assertEqual(code, 0, error)
+        for name in ("index.md", FLOW):
+            note = (self.out / name).read_text(encoding="utf-8")
+            self.assertNotRegex(note, "[가-힣]")
+            self.assertIn("## Cited files\n\nFull paths of the files named in the text.\n\n- `api/src/OrderService.java`", note)
+        self.assertTrue(note.endswith("[Back to the handover index](../../index.md)\n"))
+        # A published note is the next draft, as `refresh` uses it.
+        published = {name: (self.out / name).read_bytes() for name in ("index.md", FLOW)}
+        for name, text in published.items():
+            (self.draft / name).write_bytes(text)
+        self.assertEqual(self.save()[1]["written"], [])
+        self.assertEqual(run_cli(WRITER, "--output", str(self.out), "validate")[1]["delivery_issues"], {})
+
+    def test_wrong_headings_are_answered_in_the_language_of_the_draft(self):
+        (self.draft / FLOW).write_text("# Cancel\n\n## Result\n\nText.\n", encoding="utf-8")
+        self.assertIn("Business result / Inputs and conditions", str(self.save()))
+        (self.draft / FLOW).write_text("# 취소\n\n## 결과\n\n글.\n", encoding="utf-8")
+        self.assertIn("업무 결과 / 입력과 조건", str(self.save()))
 
     def test_an_untouched_note_is_refreshed_and_an_edited_one_is_not(self):
         self.save()
