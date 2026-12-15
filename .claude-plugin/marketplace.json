@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "code-handover",
-      "description": "Map service responsibilities, trace Java web workflows, and review code-backed handover notes.",
+      "description": "Write handover documents backed by code citations, and find the statements to recheck when the code changes.",
       "source": "./plugins/code-handover",
       "category": "productivity"
     }

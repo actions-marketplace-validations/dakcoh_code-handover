@@ -88,7 +88,7 @@ flowchart LR
 문서의 설명마다 근거가 된 코드 줄을 기억해 둡니다. 그 줄이 바뀌면 다시 확인할 설명을 짚어 줍니다. GitHub Actions에 넣으면 PR마다 자동으로 검사합니다.
 
 ```yaml
-- uses: dakcoh/code-handover@v0.5.0
+- uses: dakcoh/code-handover@v0.5.1
   with:
     docs: docs/shop_code-handover/shop_20261210090000
 ```
@@ -152,4 +152,4 @@ python handover.py --output <문서 폴더> refresh --root <소스 폴더> --dra
 
 ---
 
-현재 버전 **0.5.0** · [변경 이력](CHANGELOG.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
+현재 버전 **0.5.1** · [변경 이력](CHANGELOG.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)

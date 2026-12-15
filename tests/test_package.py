@@ -76,8 +76,14 @@ class ManifestTests(unittest.TestCase):
     def test_hook_configuration_runs_the_shipped_script(self):
         hooks = load(PLUGIN / "hooks/hooks.json")["hooks"]["SessionStart"]
         commands = [hook["command"] for group in hooks for hook in group["hooks"]]
-        self.assertTrue(all("session-start.cjs" in command for command in commands))
+        # Plugin directories reject inline programs and any variable other than the plugin root.
+        self.assertEqual(commands, ['node "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.cjs"'])
         self.assertTrue(HOOK.is_file())
+
+    def test_plugin_folder_carries_its_own_readme(self):
+        text = (PLUGIN / "README.md").read_text(encoding="utf-8")
+        prose = re.sub(r"```.*?```", "", text, flags=re.S)
+        self.assertGreaterEqual(len(prose.split()), 40)
 
 
 class SkillTests(unittest.TestCase):
