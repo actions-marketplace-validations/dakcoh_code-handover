@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"const root = process.env.CLAUDE_PLUGIN_ROOT || process.env.PLUGIN_ROOT; if (root) require(require('path').join(root, 'hooks', 'session-start.cjs'))\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.cjs\"",
             "timeout": 5
           }
         ]
